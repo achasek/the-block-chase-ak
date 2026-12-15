@@ -1,6 +1,6 @@
 import CssBaseline from '@mui/material/CssBaseline'
 import { ThemeProvider, createTheme } from '@mui/material/styles'
-import VehicleMarketplaceExample from './components/VehicleMarketplaceExample.jsx'
+import HomePage from './pages/HomePage/HomePage.jsx'
 
 const theme = createTheme({
   palette: {
@@ -14,7 +14,7 @@ function App() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <VehicleMarketplaceExample />
+      <HomePage />
     </ThemeProvider>
   )
 }

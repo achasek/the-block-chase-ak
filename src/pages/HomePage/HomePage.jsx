@@ -3,7 +3,7 @@ import Container from '@mui/material/Container'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 
-export default function VehicleMarketplaceExample() {
+export default function HomePage() {
   return (
     <Container maxWidth="sm">
       <Stack
