@@ -1,6 +1,6 @@
 import CssBaseline from '@mui/material/CssBaseline'
 import { ThemeProvider, createTheme } from '@mui/material/styles'
-import HomePage from './pages/HomePage/HomePage.jsx'
+import HomePage from './pages/HomePage/HomePage'
 
 const theme = createTheme({
   palette: {

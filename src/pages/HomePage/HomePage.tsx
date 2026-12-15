@@ -1,17 +1,21 @@
 import Button from '@mui/material/Button'
 import Container from '@mui/material/Container'
-import Stack from '@mui/material/Stack'
+import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 
 export default function HomePage() {
   return (
-    <Container maxWidth="sm">
-      <Stack
-        component="main"
-        alignItems="center"
-        justifyContent="center"
-        spacing={2}
-        sx={{ minHeight: '100vh', textAlign: 'center' }}
+    <Container component="main" maxWidth="sm">
+      <Box
+        sx={{
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 2,
+          textAlign: 'center',
+        }}
       >
         <Typography component="h1" variant="h3">
           The Block
@@ -22,7 +26,7 @@ export default function HomePage() {
         <Button variant="contained" size="large">
           Explore inventory
         </Button>
-      </Stack>
+      </Box>
     </Container>
   )
 }
