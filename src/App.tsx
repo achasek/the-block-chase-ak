@@ -20,7 +20,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/catalog" element={<CatalogPage />} />
+          <Route path="/vehicles" element={<CatalogPage />} />
           <Route path="/vehicles/:vehicleId" element={<VehiclePage />} />
         </Routes>
       </BrowserRouter>

@@ -24,7 +24,7 @@ export default function HomePage() {
         <Typography>
           Browse vehicles and place bids in the marketplace prototype.
         </Typography>
-        <Button component={Link} to="/catalog" variant="contained" size="large">
+        <Button component={Link} to="/vehicles" variant="contained" size="large">
           Explore inventory
         </Button>
       </Box>
