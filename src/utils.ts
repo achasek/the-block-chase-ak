@@ -40,3 +40,32 @@ export const handleQuery = (
     return searchTokens.every((token) => searchableText.includes(token))
   })
 }
+
+/**
+ * Formats bid amounts consistently.
+ * @public
+ */
+export const bidFormatter = new Intl.NumberFormat('en-CA', {
+  style: 'currency',
+  currency: 'CAD',
+  maximumFractionDigits: 0,
+})
+
+/**
+ * Formats odometer readings and auction dates consistently.
+ * @public
+ */
+export const odometerFormatter = new Intl.NumberFormat('en-CA')
+
+/**
+ * Formats auction dates consistently.
+ * @public
+ */
+export const auctionDateFormatter = new Intl.DateTimeFormat('en-CA', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'UTC',
+})
