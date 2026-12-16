@@ -1,146 +1,226 @@
-<p align="center">
-  <img src="docs/the_block_repo.png" alt="The Block challenge hero image" width="960" />
-</p>
-
 # The Block
 
-### A coding challenge from OPENLANE
+A buyer-side vehicle auction prototype built for the OPENLANE coding challenge.
+Browse synthetic inventory, inspect a vehicle, and submit a **mock bid** that
+updates the local dataset. No real auction transaction takes place.
 
----
+## How to Run
 
-OPENLANE powers one of the world's largest digital marketplaces for used vehicles. Every day, thousands of vehicles move through our platform - inspected, listed, auctioned, and sold. Your job is to interpret what we do and bring a working prototype to life.
+1. Install Node.js 24 and npm. Node.js 24 is recommended for the application
+   and its test tooling.
+2. From the repository root, install the locked dependencies:
 
-We're hiring for a team that builds fast, thinks independently, and takes ownership. This challenge is part of that process.
+   ```sh
+   npm ci
+   ```
 
-## The Challenge
+3. Start the development server:
 
-Build the **buyer side of a vehicle auction platform as a web or mobile application**. We've included a dataset of 200 vehicles in [`data/vehicles.json`](data/vehicles.json), each listed by a selling dealership.
+   ```sh
+   npm run dev
+   ```
 
-A buyer should be able to browse inventory, inspect vehicle details, and place bids. That's the core experience. How you structure the product and how far you take it is up to you.
+4. Open the local URL printed by Vite. Choose **Explore inventory**, filter or
+   search the catalog, and select a vehicle to see its details and place a
+   mock bid.
 
-## Core Requirements
+**Local data is modified by bidding:** confirming a bid changes that vehicle's
+`current_bid` in [`data/vehicles.json`](data/vehicles.json). The change
+persists across restarts and appears in the Git working tree. Keep the
+development server on a trusted local machine.
 
-- Browse and search the vehicle inventory
-- Vehicle detail views with specs, condition, damage notes, selling dealership, and photos
-- A bidding experience where a buyer can place bids on vehicles
-- A usable experience that works well on the platform you choose
-- Clear instructions in your README for how to run the project locally
+For additional setup, testing, and Git hook details, see
+[Getting Started](docs/getting-started.md).
 
-## Assumptions You Can Make
+## Time Spent
 
-- This is a prototype, not a production launch.
-- Please spend no more than 3-4 hours of work on this. If you spend more, that's your call, but we do not expect a fully built marketplace.
-- Use any framework, language, or stack.
-- If you want stack examples that fit this challenge, React + Vite is a good web option, and SwiftUI for iOS or Compose for Android are reasonable native mobile examples. None of these are required.
-- You may use AI tools and coding assistants, and their use is encouraged. Be ready to explain how you used them, what decisions you made, and what parts of the implementation you would refine.
-- Authentication and user accounts are **not required**.
-- A frontend-only implementation is completely acceptable.
-- You do **not** need to build seller workflows, checkout, payments, or dealer admin tooling.
-- Auction timestamps in the dataset are synthetic scheduling data. If you want to show countdowns or "live" states, it's fine to normalize them relative to "now" in your prototype.
-- Make reasonable product decisions, document your assumptions, and optimize for clarity over surface area.
+An exact time total was not recorded. Development proceeded incrementally:
+project setup and safeguards, catalog and filters, vehicle details, mock
+bidding and local persistence, then automated tests. The scope was prioritized
+around the buyer's browse-to-bid journey rather than a production marketplace. This project was completed within the recommended timeframe.
 
-## Minimum Bar
+## Assumptions and Scope
 
-At a minimum, we want to see:
+- The included inventory is synthetic. Auction dates were moved to
+  December 21–27, 2026 (might be updated depending on when this project is assesssed) for the prototype, retaining their original times of
+  day; they are not normalized relative to the viewer's current date.
+- Auction timestamps have no timezone. Displayed dates preserve the provided
+  clock time; countdowns interpret that time in the viewer's local timezone.
+  A countdown is shown only while the start time is in the future, without
+  claiming the auction is live afterward.
+- Bids are demonstrations, not financial commitments. The local server saves
+  the submitted amount only; it does not increment the bid count or save notes
+  or maximum bids. The optional maximum is validated but does not enable
+  automatic bidding.
+- Bidding requires the local Vite development server. Production builds and
+  Vite preview do not include the write endpoint and disable the Place Bid
+  button. There is no shared production auction service or database.
+- Authentication, buyer accounts, checkout, payments, seller workflows, and
+  dealer administration are out of scope. Market valuations and vehicle
+  history are explicitly marked unavailable rather than presented as facts.
 
-- Inventory browsing and search
-- A clear vehicle detail experience
-- A bid flow with updated visible state
-- A usable experience on desktop and mobile
-- A repo we can clone and run by following your README
+## Stack
 
-## Stretch Ideas
+- **Frontend:** React, TypeScript, Vite, Material UI, and React Router.
+- **Backend:** A local-only Vite development-server middleware exposes
+  `POST /api/bids`; Node.js file utilities validate and persist mock bids.
+  This is not a standalone or production backend.
+- **Database:** None. The client imports the supplied JSON inventory; local
+  mock bids update that JSON file.
+- **Quality and workflow:** Jest, jsdom, React Testing Library, Node's test
+  runner, TypeScript, Oxlint, ESLint, npm, and Husky.
 
-These are optional. Only do them if the basics are solid.
+## What I Built
 
-- We care more about judgment than about any specific extra feature.
-- If you go beyond the basics, focus on improvements that make the buyer experience clearer, more useful, or more trustworthy.
-- That could show up in product decisions, UX details, implementation quality, or any other thoughtful extension that fits the timebox.
+- A responsive catalog with make, model, and year filters, an inclusive
+  starting-bid range slider, keyword search, and a clear-filters action.
+  Search applies to the already-filtered inventory; clearing filters preserves
+  the search text. Dropdown options reflect the other filters and price range.
+- Vehicle cards with imagery, engine, odometer, location, starting bid, auction
+  start, and a future-only countdown. Long auction dates truncate, with the
+  full date available on hover when the text overflows.
+- A vehicle detail page with a photo gallery, specifications, condition,
+  damage notes, seller, and auction information. Failed detail photos use an
+  accessible local placeholder, and an unknown vehicle ID has a clear
+  not-found state.
+- A mock bid dialog with whole-dollar validation, optional maximum and notes,
+  cancellation, saving/error states, and confirmation. A bid must exceed the
+  current bid by at least $1, or meet the starting bid when no current bid
+  exists. A successful save updates the visible current bid.
 
-## What to Submit
+### Architecture
 
-1. **Fork this repo** to your own GitHub account
-2. Complete the challenge work in your fork
-3. Include a **README** in your repo with setup instructions and notable decisions
-4. When you're finished, share the link to your repo with your contact at **OPENLANE**
+[`src/App.tsx`](src/App.tsx) defines the home, catalog, and
+`/vehicles/:vehicleId` routes. Pages own navigation and catalog state;
+reusable components in [`src/components/`](src/components/) render filters,
+cards, the gallery, and the bid dialog. Shared vehicle types and formatting,
+search, countdown, and bid-request helpers live in
+[`src/types.ts`](src/types.ts) and [`src/utils.ts`](src/utils.ts).
 
-We've included a [submission template](SUBMISSION.md) if you want a starting point.
+The catalog filters imported inventory in memory and applies tokenized,
+case-insensitive search afterward. The detail page looks up the selected
+vehicle by ID. On confirmation, the client posts the vehicle ID and amount to
+the local middleware in [`scripts/bid-api.js`](scripts/bid-api.js).
+[`scripts/bid-persistence.js`](scripts/bid-persistence.js) reads the latest
+file, validates the minimum again, serializes writes within that server
+instance, and replaces the file through a temporary file. A stale bid receives
+a conflict response and the UI presents the updated minimum instead of
+reporting success.
 
-We should be able to clone your repo and have it running locally by following your README.
+## Notable Decisions
 
-## Timeline
+- **Product and interaction:** Filters compose before search, range endpoints
+  are inclusive, and clear filters leaves the search alone. Options respond to
+  other filters, while a selected option remains available even when there are
+  no matches. This makes narrowing results predictable without trapping a
+  selection.
+- **Craft and accessibility:** Material UI provides consistent controls and
+  responsive layouts; labeled slider handles, semantic vehicle details,
+  dialog controls, image alternatives, and explicit empty and error states
+  support the core journey. The design was iterated against supplied reference
+  screenshots.
+- **Technology:** npm keeps dependency and script management straightforward;
+  React and Vite provide a component-based client and fast local tooling;
+  TypeScript adds development-time checks; Material UI speeds up styling; and
+  React Router provides navigable pages. Public component and utility comments
+  use JSDoc to help explain intent in the editor. The accepted
+  [architecture decision records](docs/ADRs/) capture these choices, including
+  the REST-oriented API direction. The implemented API is deliberately much
+  narrower than a scalable auction backend.
+- **Persistence tradeoff:** Writing the synthetic JSON demonstrates visible,
+  restart-persistent state without introducing a database. The endpoint
+  restricts requests to the local machine, checks inputs, and rechecks bids
+  before saving. Its in-process write queue is not a distributed lock, and the
+  file is not a substitute for transactional, multi-user persistence.
 
-You have **5 days** from when you receive this challenge to submit it.
+### Development workflow and collaboration
 
-This is not a speed run. We care more about your decisions and tradeoffs than the total number of features.
+The workflow combined individual contribution and product decisions with
+human oversight of an AI coding assistant. Work proceeded iteratively:
+requirements and reference screenshots guided changes, implementation
+choices and tradeoffs were discussed, and behavior was checked with automated
+tests, development tools, and browser validation. Agent assistance supported
+implementation, documentation, and validation; it did not replace human
+direction or responsibility for the result.
 
-## What Happens Next
+The repository includes safeguards and shared context for both agent-assisted
+and individual development:
 
-After you submit, we'll schedule a **45-60 minute walkthrough** where you'll screen-share and walk us through what you built. More details are in [`WALKTHROUGH.md`](WALKTHROUGH.md).
+- [`AGENTS.md`](AGENTS.md) sets repository-wide expectations for scope,
+  safety, implementation, and validation. The
+  [Copilot instructions](.github/copilot-instructions.md) add a concrete
+  agentic workflow for gathering context, preserving existing work, handling
+  ambiguity, and reporting results. These are guidance for agents, not
+  automated enforcement or a substitute for review.
+- [Architecture decision records](docs/ADRs/) and the
+  [getting-started guide](docs/getting-started.md) explain decisions, setup,
+  assumptions, and limitations, helping contributors understand the project
+  without relying solely on conversation history.
+- The [pull request template](.github/pull_request_template.md) prompts authors
+  to describe changes, validation, user experience, data and security
+  implications, and documentation. This gives reviewers a consistent basis
+  for discussion, whether changes were written directly or with an agent.
+- Unit and persistence tests capture expected behavior and catch regressions.
+  Husky runs lint and TypeScript checks before commits and checks that
+  `package.json` and the lockfile are staged together when the manifest
+  changes; that lockfile check does not verify semantic consistency. Tests
+  are run separately and are not part of the pre-commit hook.
 
-## How We Evaluate
+Together, these practices provide clear direction for agents and a shared,
+reviewable workflow for other developers. Documentation and automation reduce
+ambiguity, while review and judgment remain necessary for correctness and
+appropriate scope.
 
-We're not checking boxes. Here's what we care about:
+### Related documentation
 
-| | What we're looking at |
-|---|---|
-| **Product thinking** | Did you make smart decisions about what to build and how it should work? Does the UX make sense? |
-| **Craft** | Does it look and feel intentional? The details matter - design, layout quality, polish. |
-| **Technical quality** | Is the code clean, well-structured, and easy to follow? |
-| **Judgment** | Did you scope the work well for the time budget and make sensible tradeoffs? |
-| **Workflow** | Can you walk us through how you built it and why? (assessed in the walkthrough) |
+- [Getting Started and Local Development](docs/getting-started.md)
+- [ADR 0001: npm initialization](docs/ADRs/0001-npm-init.md)
+- [ADR 0002: React frontend and Vite](docs/ADRs/0002-react-frontend.md)
+- [ADR 0003: Material UI](docs/ADRs/0003-material-ui.md)
+- [ADR 0004: TypeScript](docs/ADRs/0004-typescript.md)
+- [ADR 0005: React Router](docs/ADRs/0005-react-router-dom.md)
+- [ADR 0006: REST API direction](docs/ADRs/0006-rest-api.md)
+- [ADR 0007: JSDoc](docs/ADRs/0007-jsdocs.md)
 
-## The Data
+## Testing
 
-The vehicle dataset is at [`data/vehicles.json`](data/vehicles.json). Each vehicle includes:
+From the repository root:
 
-- Lot number, VIN, make, model, year, and trim
-- Specs (engine, transmission, drivetrain, fuel type, odometer)
-- Condition (grade, report, damage notes, title status)
-- Auction details (starting bid, reserve price, buy now price, auction start time)
-- Current bid and bid count (some vehicles already have active bids)
-- Location (city and province)
-- Selling dealership
-- Placeholder image URLs
-
-Here's what a single vehicle looks like:
-
-```json
-{
-  "id": "3cc3b89e-68b0-479e-af39-bca6251ea0b4",
-  "vin": "TRD7L1KS0HNB5X3K3",
-  "year": 2023,
-  "make": "Ford",
-  "model": "Bronco",
-  "trim": "Big Bend",
-  "body_style": "SUV",
-  "exterior_color": "Burgundy",
-  "interior_color": "Beige",
-  "engine": "2.7L EcoBoost V6",
-  "transmission": "automatic",
-  "drivetrain": "4WD",
-  "odometer_km": 47731,
-  "fuel_type": "gasoline",
-  "condition_grade": 3.8,
-  "condition_report": "Average condition. Has some visible wear on high-touch surfaces. Engine and transmission perform within normal parameters.",
-  "damage_notes": [
-    "Scratch on liftgate",
-    "Minor rust on wheel wells",
-    "Paint peeling on roof rack"
-  ],
-  "title_status": "clean",
-  "province": "Ontario",
-  "city": "Toronto",
-  "auction_start": "2026-04-05T14:00:00",
-  "starting_bid": 14500,
-  "reserve_price": 25000,
-  "buy_now_price": null,
-  "images": ["https://placehold.co/800x600?text=2023+Ford+Bronco+Photo+1", "..."],
-  "selling_dealership": "King City Auto",
-  "lot": "A-0043",
-  "current_bid": 22800,
-  "bid_count": 16
-}
+```sh
+npm test                              # Jest component suites
+npm run test:types                    # Type-check application and test sources
+node --test scripts/bid-persistence.test.js  # Local persistence and API tests
+npm run lint                          # Oxlint
+npm run lint:eslint                   # ESLint
+npm exec -- tsc --noEmit --incremental false
+npm run build                         # Type-check and production build
 ```
 
-The data is synthetic but meant to feel realistic. Use it however you want. Should you need reasonable accommodation, please reach out to careers@openlane.com
+The component suites cover the bid dialog and its validation and error states,
+filter controls, search, price slider, vehicle cards and countdowns, gallery,
+and detail display. Persistence tests use temporary data to cover validation,
+missing vehicles, conflicting bids, serialized writes, and local API behavior.
+Jest uses jsdom and React Testing Library; it transpiles TypeScript, so its
+type check is a separate command. Browser checks during development exercised
+the bid flow, responsive layout, and persistence. See
+[Getting Started](docs/getting-started.md#testing) for single-suite and watch
+commands.
+
+In addition to the unit tests included, the copilot agent comes equipped with Playwright via an embedded browser.
+
+## What I'd Do With More Time
+
+- Replace local JSON writes with a proper service and transactional database;
+  implement authentication, authorization, audit history, and reliable
+  concurrent bidding before treating bids as real.
+- Define actual auction timezones and lifecycle rules, including open/closed
+  bidding, bid increments, live updates, and bid-count behavior.
+- Extend integration and end-to-end coverage across full catalog filtering,
+  navigation, accessibility, responsive layouts, and multi-client conflicts;
+  test the production-disabled bid flow separately.
+- Improve data loading and deployment for larger inventories, and evaluate
+  bundle splitting and image loading. Add genuine market/history integrations
+  only when their data and provenance are available.
+- Improve validation of input.
+- Add CI workflows for PRs and merges to main.
+- Add e2e tests with Playwright with robust examples, fixtures, and expanded example data.

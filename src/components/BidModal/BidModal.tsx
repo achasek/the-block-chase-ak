@@ -18,6 +18,16 @@ interface BidModalProps {
   onConfirm: (amount: number) => Promise<void>
 }
 
+/**
+ * A modal dialog for placing a mock bid on a vehicle.
+ * 
+ * @param startingBid - The initial bid amount for the vehicle.
+ * @param currentBid - The current highest bid, or null if no bids have been placed.
+ * @param onCancel - Callback invoked when the user cancels the bid.
+ * @param onConfirm - Callback invoked with the bid amount when the user confirms the bid.
+ * @returns The bid modal component.
+ * @public
+ */
 export const BidModal = ({ startingBid, currentBid, onCancel, onConfirm }: BidModalProps) => {
   const minimumBid = currentBid === null ? startingBid : currentBid + 1
   const canBid = Number.isSafeInteger(minimumBid)
