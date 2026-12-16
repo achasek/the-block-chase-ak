@@ -76,6 +76,8 @@ around the buyer's browse-to-bid journey rather than a production marketplace. T
   starting-bid range slider, keyword search, and a clear-filters action.
   Search applies to the already-filtered inventory; clearing filters preserves
   the search text. Dropdown options reflect the other filters and price range.
+  Results are paginated 12 at a time; changing search or filters returns to the
+  first page.
 - Vehicle cards with imagery, engine, odometer, location, starting bid, auction
   start, and a future-only countdown. Long auction dates truncate, with the
   full date available on hover when the text overflows.
@@ -97,8 +99,10 @@ cards, the gallery, and the bid dialog. Shared vehicle types and formatting,
 search, countdown, and bid-request helpers live in
 [`src/types.ts`](src/types.ts) and [`src/utils.ts`](src/utils.ts).
 
-The catalog filters imported inventory in memory and applies tokenized,
-case-insensitive search afterward. The detail page looks up the selected
+The catalog filters imported inventory in memory, applies tokenized,
+case-insensitive search afterward, and renders only the current page. This
+client-side pagination does not reduce inventory download or filtering costs.
+The detail page looks up the selected
 vehicle by ID. On confirmation, the client posts the vehicle ID and amount to
 the local middleware in [`scripts/bid-api.js`](scripts/bid-api.js).
 [`scripts/bid-persistence.js`](scripts/bid-persistence.js) reads the latest
@@ -114,6 +118,13 @@ reporting success.
   other filters, while a selected option remains available even when there are
   no matches. This makes narrowing results predictable without trapping a
   selection.
+- **Pagination:** Results are divided into pages of 12 after filtering and
+  search, so each page renders fewer cards and associated DOM elements while
+  providing clear page navigation and a result count. Changing search or
+  filters returns to page one, avoiding an out-of-range or confusing page.
+  This improves rendering work for the prototype, but all inventory is still
+  downloaded and filtered in the browser; it does not solve data-transfer or
+  filtering scalability.
 - **Craft and accessibility:** Material UI provides consistent controls and
   responsive layouts; labeled slider handles, semantic vehicle details,
   dialog controls, image alternatives, and explicit empty and error states
@@ -218,7 +229,8 @@ In addition to the unit tests included, the copilot agent comes equipped with Pl
 - Extend integration and end-to-end coverage across full catalog filtering,
   navigation, accessibility, responsive layouts, and multi-client conflicts;
   test the production-disabled bid flow separately.
-- Improve data loading and deployment for larger inventories, and evaluate
+- Move filtering, search, and pagination to a data service for larger
+  inventories so the browser fetches only the requested results. Evaluate
   bundle splitting and image loading. Add genuine market/history integrations
   only when their data and provenance are available.
 - Improve validation of input.

@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
+import Pagination from '@mui/material/Pagination'
 import Typography from '@mui/material/Typography'
 import { useMemo, useState } from 'react'
 import vehiclesJson from '../../../data/vehicles.json'
@@ -13,6 +14,7 @@ import { handleQuery } from '../../utils'
 const vehicles = vehiclesJson as VehicleOverview[]
 const startingBids = vehicles.map((vehicle) => vehicle.starting_bid)
 const priceBounds: PriceRange = [Math.min(...startingBids), Math.max(...startingBids)]
+const PAGE_SIZE = 12
 
 type FilterField = 'make' | 'model' | 'year'
 type FilterValues = Record<FilterField, string>
@@ -38,8 +40,9 @@ const matchesFilters = (
   )
 
 /**
- * The primary page and entry point of the application's vehicle catalog.
- * Renders a VehicleGrid along with other primary components.
+ * Filters and searches the full catalog before displaying 12 results per page.
+ * Limiting rendered cards reduces DOM and rendering work; changing search or
+ * filters returns to the first page. Inventory is still loaded in full.
  *
  * @returns The primary page content of the vehicle catalog.
  * @public
@@ -48,6 +51,7 @@ export const CatalogPage = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [filters, setFilters] = useState<FilterValues>(emptyFilters)
   const [priceRange, setPriceRange] = useState<PriceRange>(priceBounds)
+  const [page, setPage] = useState(1)
 
   const filterOptions = useMemo(() => {
     return filterFields.map(({ field }) => {
@@ -67,6 +71,10 @@ export const CatalogPage = () => {
     () => handleQuery(searchQuery, vehicles.filter((vehicle) => matchesFilters(vehicle, filters, priceRange))),
     [filters, priceRange, searchQuery],
   )
+  const pageCount = Math.ceil(filteredVehicles.length / PAGE_SIZE)
+  const currentPage = Math.min(page, Math.max(pageCount, 1))
+  const startIndex = (currentPage - 1) * PAGE_SIZE
+  const visibleVehicles = filteredVehicles.slice(startIndex, startIndex + PAGE_SIZE)
 
   return (
     <Container component="main" maxWidth="lg" sx={{ py: 4 }}>
@@ -87,22 +95,46 @@ export const CatalogPage = () => {
             label,
             value: filters[field],
             options: filterOptions[index],
-            onChange: (value: string) => setFilters((current) => ({ ...current, [field]: value })),
+            onChange: (value: string) => {
+              setFilters((current) => ({ ...current, [field]: value }))
+              setPage(1)
+            },
           }))}
           priceRange={priceRange}
           priceBounds={priceBounds}
-          onPriceChange={setPriceRange}
+          onPriceChange={(range) => {
+            setPriceRange(range)
+            setPage(1)
+          }}
           onClear={() => {
             setFilters(emptyFilters)
             setPriceRange(priceBounds)
+            setPage(1)
           }}
         />
         <Box sx={{ minWidth: 0 }}>
-          <SearchBar value={searchQuery} onChange={setSearchQuery} />
+          <SearchBar value={searchQuery} onChange={(value) => {
+            setSearchQuery(value)
+            setPage(1)
+          }} />
           {filteredVehicles.length === 0 ? (
             <Typography role="status">No vehicles match your search and filters.</Typography>
           ) : (
-            <VehicleGrid vehicles={filteredVehicles} />
+            <>
+              <Typography role="status" variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                Showing {startIndex + 1}–{Math.min(startIndex + PAGE_SIZE, filteredVehicles.length)} of {filteredVehicles.length} vehicles
+              </Typography>
+              <VehicleGrid vehicles={visibleVehicles} />
+              {pageCount > 1 && (
+                <Pagination
+                  count={pageCount}
+                  page={currentPage}
+                  onChange={(_, nextPage) => setPage(nextPage)}
+                  aria-label="Vehicle pages"
+                  sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}
+                />
+              )}
+            </>
           )}
         </Box>
       </Box>

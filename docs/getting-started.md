@@ -81,6 +81,10 @@ filters and the price range; an already selected option remains available even
 when no vehicles match it. Choose "All" to clear a dropdown, or "Clear filters"
 to reset all filters without clearing the search text. Search applies only to
 vehicles matching the selected filters.
+Results are displayed 12 at a time; use the page controls below the grid to
+move between pages. Changing the search or filters returns to the first page.
+Pagination limits rendered cards, but the full dataset is still loaded and
+filtered in the browser.
 
 Vehicle cards display auction start times as written in the synthetic dataset.
 Those timestamps do not specify a timezone and are not converted to the
