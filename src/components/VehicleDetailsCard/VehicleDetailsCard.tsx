@@ -1,6 +1,8 @@
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import Box from '@mui/material/Box'
+import Alert from '@mui/material/Alert'
+import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
 import Paper from '@mui/material/Paper'
@@ -8,6 +10,7 @@ import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { Vehicle } from '../../types'
 import { VehiclePhoto } from '../VehiclePhoto/VehiclePhoto'
+import { BidModal } from '../BidModal/BidModal'
 import { VehiclesDetailBox } from '../VehiclesDetailBox/VehiclesDetailBox'
 import { auctionDateFormatter, bidFormatter, odometerFormatter } from '../../utils'
 
@@ -21,6 +24,8 @@ import { auctionDateFormatter, bidFormatter, odometerFormatter } from '../../uti
  */
 export const VehicleDetailsCard = ({ vehicle }: { vehicle: Vehicle }) => {
   const [imageIndex, setImageIndex] = useState(0)
+  const [bidModalOpen, setBidModalOpen] = useState(false)
+  const [confirmedBid, setConfirmedBid] = useState<number | null>(null)
   const title = `${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.trim}`
   const auctionStart = new Date(`${vehicle.auction_start}Z`)
   const auctionDate = Number.isNaN(auctionStart.getTime())
@@ -109,7 +114,7 @@ export const VehicleDetailsCard = ({ vehicle }: { vehicle: Vehicle }) => {
           {vehicle.buy_now_price !== null && <VehiclesDetailBox label="Buy now price" value={bidFormatter.format(vehicle.buy_now_price)} />}
         </Box>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-          Auction data is synthetic; bidding is not available in this prototype.
+          Auction data is synthetic; bids are for demonstration only.
         </Typography>
         <Divider sx={{ my: 2 }} />
         <Typography component="h2" variant="h6" sx={{ mb: 1.5 }}>Vehicle details</Typography>
@@ -151,6 +156,38 @@ export const VehicleDetailsCard = ({ vehicle }: { vehicle: Vehicle }) => {
         <Typography variant="body2" color="text.secondary">
           Owner and accident history reports are not available in this prototype.
         </Typography>
+        <Divider sx={{ my: 2 }} />
+        <Box sx={{ display: 'grid', gap: 2 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2 }}>
+            <Typography>Starting bid</Typography>
+            <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
+              {bidFormatter.format(vehicle.starting_bid)}
+            </Typography>
+          </Box>
+          {confirmedBid !== null && (
+            <Alert severity="success" role="status">
+              Mock bid of {bidFormatter.format(confirmedBid)} confirmed. No real bid was submitted or saved.
+            </Alert>
+          )}
+          <Button
+            variant="contained"
+            fullWidth
+            onClick={() => setBidModalOpen(true)}
+            sx={{ bgcolor: '#2454d3', '&:hover': { bgcolor: '#183fa8' } }}
+          >
+            Place Bid
+          </Button>
+        </Box>
+        {bidModalOpen && (
+          <BidModal
+            startingBid={vehicle.starting_bid}
+            onCancel={() => setBidModalOpen(false)}
+            onConfirm={(amount) => {
+              setConfirmedBid(amount)
+              setBidModalOpen(false)
+            }}
+          />
+        )}
       </Paper>
     </Box>
   )

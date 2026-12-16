@@ -53,4 +53,5 @@ Past start times do not show a countdown or imply an auction is live.
 
 Select a vehicle card to view its photos, specifications, condition, seller,
 and synthetic auction information. Use the photo controls to browse images.
-Bidding is not available in the current prototype.
+The Place Bid flow is a mock: confirmation appears on the page, but no bid,
+maximum bid, or notes are sent or saved, and auction data does not change.
