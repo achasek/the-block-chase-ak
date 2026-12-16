@@ -35,11 +35,14 @@ Start the local development server:
 npm run dev
 ```
 
-On the vehicle catalog, use the make, model, and year filters in the sidebar to
-narrow the inventory. On smaller screens the filters appear above the search.
-Each filter's options reflect the other selected filters;
-choose "All" to clear a filter, or "Clear filters" to reset all three without
-clearing the search text. Search applies alongside the selected filters.
+On the vehicle catalog, use the make, model, year, and starting-bid range
+filters in the sidebar to narrow the inventory. On smaller screens the filters
+appear above the search. The price range includes both selected endpoints and
+uses fixed bounds from the full catalog. Dropdown options reflect the other
+filters and the price range; an already selected option remains available even
+when no vehicles match it. Choose "All" to clear a dropdown, or "Clear filters"
+to reset all filters without clearing the search text. Search applies only to
+vehicles matching the selected filters.
 
 Vehicle cards display auction start times as written in the synthetic dataset.
 Those timestamps do not specify a timezone and are not converted to the

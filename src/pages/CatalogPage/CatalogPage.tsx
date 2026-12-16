@@ -5,11 +5,14 @@ import { useMemo, useState } from 'react'
 import vehiclesJson from '../../../data/vehicles.json'
 import { SearchBar } from '../../components/SearchBar/SearchBar'
 import { SideBar } from '../../components/SideBar/SideBar'
+import { PriceRange } from '../../components/Slider/Slider'
 import { VehicleGrid } from '../../components/VehicleGrid/VehicleGrid'
 import { VehicleOverview } from '../../types'
 import { handleQuery } from '../../utils'
 
 const vehicles = vehiclesJson as VehicleOverview[]
+const startingBids = vehicles.map((vehicle) => vehicle.starting_bid)
+const priceBounds: PriceRange = [Math.min(...startingBids), Math.max(...startingBids)]
 
 type FilterField = 'make' | 'model' | 'year'
 type FilterValues = Record<FilterField, string>
@@ -25,8 +28,11 @@ const filterFields: { field: FilterField; label: string }[] = [
 const matchesFilters = (
   vehicle: VehicleOverview,
   filters: FilterValues,
+  priceRange: PriceRange,
   excludedField?: FilterField,
 ) =>
+  vehicle.starting_bid >= priceRange[0] &&
+  vehicle.starting_bid <= priceRange[1] &&
   filterFields.every(({ field }) =>
     field === excludedField || filters[field] === '' || String(vehicle[field]) === filters[field],
   )
@@ -41,23 +47,25 @@ const matchesFilters = (
 export const CatalogPage = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [filters, setFilters] = useState<FilterValues>(emptyFilters)
+  const [priceRange, setPriceRange] = useState<PriceRange>(priceBounds)
 
   const filterOptions = useMemo(() => {
     return filterFields.map(({ field }) => {
       const options = new Set(
         vehicles
-          .filter((vehicle) => matchesFilters(vehicle, filters, field))
+          .filter((vehicle) => matchesFilters(vehicle, filters, priceRange, field))
           .map((vehicle) => String(vehicle[field])),
       )
+      if (filters[field]) options.add(filters[field])
       return [...options].sort((a, b) =>
         field === 'year' ? Number(b) - Number(a) : a.localeCompare(b),
       )
     })
-  }, [filters])
+  }, [filters, priceRange])
 
   const filteredVehicles = useMemo(
-    () => handleQuery(searchQuery, vehicles.filter((vehicle) => matchesFilters(vehicle, filters))),
-    [filters, searchQuery],
+    () => handleQuery(searchQuery, vehicles.filter((vehicle) => matchesFilters(vehicle, filters, priceRange))),
+    [filters, priceRange, searchQuery],
   )
 
   return (
@@ -81,7 +89,13 @@ export const CatalogPage = () => {
             options: filterOptions[index],
             onChange: (value: string) => setFilters((current) => ({ ...current, [field]: value })),
           }))}
-          onClear={() => setFilters(emptyFilters)}
+          priceRange={priceRange}
+          priceBounds={priceBounds}
+          onPriceChange={setPriceRange}
+          onClear={() => {
+            setFilters(emptyFilters)
+            setPriceRange(priceBounds)
+          }}
         />
         <Box sx={{ minWidth: 0 }}>
           <SearchBar value={searchQuery} onChange={setSearchQuery} />

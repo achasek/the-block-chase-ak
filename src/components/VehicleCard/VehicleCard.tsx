@@ -18,7 +18,7 @@ interface VehicleCardProps {
  * The individual component rendered per vehicle within the VehicleGrid
  *
  * @param props - The vehicle card's properties.
- * @param props.vehicles - An individual vehicle object (type VehicleOverview)
+ * @param props.vehicle - An individual vehicle object (type VehicleOverview)
  * @returns A Material UI card.
  * @public
  */

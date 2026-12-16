@@ -69,3 +69,13 @@ export const auctionDateFormatter = new Intl.DateTimeFormat('en-CA', {
   minute: '2-digit',
   timeZone: 'UTC',
 })
+
+/**
+ * Formats price amounts consistently.
+ * @public
+ */
+export const priceFormatter = new Intl.NumberFormat('en-CA', {
+  style: 'currency',
+  currency: 'CAD',
+  maximumFractionDigits: 0,
+})
