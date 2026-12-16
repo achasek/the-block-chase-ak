@@ -47,3 +47,7 @@ vehicles matching the selected filters.
 Vehicle cards display auction start times as written in the synthetic dataset.
 Those timestamps do not specify a timezone and are not converted to the
 viewer's timezone.
+
+Select a vehicle card to view its photos, specifications, condition, seller,
+and synthetic auction information. Use the photo controls to browse images.
+Bidding is not available in the current prototype.

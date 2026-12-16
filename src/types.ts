@@ -1,3 +1,5 @@
+import vehicles from '../data/vehicles.json'
+
 export interface VehicleOverview {
   id: string
   year: number
@@ -12,3 +14,5 @@ export interface VehicleOverview {
   province: string
   auction_start: string
 }
+
+export type Vehicle = (typeof vehicles)[number]
