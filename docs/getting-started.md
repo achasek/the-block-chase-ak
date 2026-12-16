@@ -6,6 +6,9 @@ Install the locked dependencies:
 npm ci
 ```
 
+Use a supported Node.js version; Node.js 24 is recommended for the application
+and Jest.
+
 This also configures Husky Git hooks through the package `prepare` script.
 Before each commit, Husky checks that any staged change to `package.json` is
 accompanied by a staged change to `package-lock.json`. The check compares
@@ -19,16 +22,50 @@ A failure in any check blocks the commit. You can run them manually:
 npm run lint
 npm run lint:eslint
 npm exec -- tsc -b
-node --test scripts/bid-persistence.test.js
 ```
 
 ESLint uses a basic recommended configuration with React Hooks rules and a
 Babel TypeScript parser. The TypeScript project check covers types, undefined
-names, and unused locals and parameters. To also build the application:
+names, and unused locals and parameters. To build the application:
 
 ```sh
 npm run build
 ```
+
+## Testing
+
+After installing dependencies, run the Jest component suites from the
+repository root:
+
+```sh
+npm test
+```
+
+To run one component suite or keep Jest running as files change:
+
+```sh
+npm test -- tests/BidModal.test.tsx
+npm test -- --watch
+```
+
+Jest uses jsdom and React Testing Library. Its test-only Babel transform
+approximates Vite environment variables with `NODE_ENV=test`, so the component
+tests exercise the development bid flow; production builds still use Vite.
+Jest transpiles TypeScript but does not type-check it. Run the test type check
+separately:
+
+```sh
+npm run test:types
+```
+
+The local bid persistence and API tests use Node's test runner and are not
+included in `npm test`. Run them separately:
+
+```sh
+node --test scripts/bid-persistence.test.js
+```
+
+## Running locally
 
 Start the local development server:
 
