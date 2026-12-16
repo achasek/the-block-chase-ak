@@ -141,10 +141,9 @@ Available package scripts:
 - `npm run lint:eslint` — lint `src/` with ESLint and React Hooks rules.
 - `npm run build` — run the TypeScript project build and produce a Vite build.
 - `npm run dev` — start the local Vite development server.
+- `npm test` - run the entirety of the available Jest unit tests.
 
-There is currently no test script defined in `package.json`. Do not report
-automated tests as passing unless a relevant test runner and tests have been
-added and run. For behavior changes, validate the affected interaction using
+For behavior changes, validate the affected interaction using
 the available checks and, where practical, the running application.
 
 Update the README or relevant docs when setup instructions, supported
