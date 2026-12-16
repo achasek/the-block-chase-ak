@@ -4,6 +4,14 @@ import Box from '@mui/material/Box'
 import { Link } from 'react-router-dom'
 import heroImage from '../../assets/the_block_repo.png'
 
+/**
+ * The primary page and entry point of the application itself.
+ * Renders a landing page with hero banner and button to explore catalog.
+ * Routes to CatalogPage onClick
+ *
+ * @returns The initial landing page of the application.
+ * @public
+ */
 export default function HomePage() {
   return (
     <Container

@@ -1,0 +1,42 @@
+import { VehicleOverview } from './types'
+
+/**
+ * Filters vehicles by matching every whitespace-separated search token against
+ * the year, make, model, or trim fields.
+ * 
+ * Search splits input into keywords and requires every keyword to match the vehicle’s year, make, model, or trim.
+ * This way, compounding matching keywords still match despite metadata fields being separate.
+ *
+ * @param query - The user-entered search text.
+ * @param vehicles - The vehicles to filter.
+ * @returns Vehicles that match every search token.
+ * @public
+ */
+export const handleQuery = (
+  query: string,
+  vehicles: VehicleOverview[],
+): VehicleOverview[] => {
+  // Splits query into individual keyword based on spaces and matches each token
+  const searchTokens = query
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+
+  if (searchTokens.length === 0) {
+    return vehicles
+  }
+
+  return vehicles.filter((vehicle) => {
+    const searchableText = [
+      String(vehicle.year),
+      vehicle.make,
+      vehicle.model,
+      vehicle.trim,
+    ]
+      .join(' ')
+      .toLowerCase()
+
+    return searchTokens.every((token) => searchableText.includes(token))
+  })
+}

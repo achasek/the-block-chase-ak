@@ -3,5 +3,6 @@ export interface VehicleOverview {
   year: number
   make: string
   model: string
+  trim: string
   images: string[]
 }

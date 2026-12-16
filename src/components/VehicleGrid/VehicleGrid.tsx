@@ -1,11 +1,21 @@
 import Box from '@mui/material/Box'
-import vehiclesJson from '../../../data/vehicles.json'
 import { VehicleCard } from '../../components/VehicleCard/VehicleCard'
 import { VehicleOverview } from '../../types'
 
-const vehicles = vehiclesJson as VehicleOverview[]
+interface VehicleGridProps {
+  vehicles: VehicleOverview[]
+}
 
-export const VehicleGrid = () => {
+/**
+ * A 3-wide grid rendering the entry point of the primary vehicle catalog.
+ * Maps individual vehicles to a VehicleCard component.
+ *
+ * @param props - The vehicle grid's properties.
+ * @param props.vehicles - An array of vehicle objects (type VehicleOverview)
+ * @returns A Material UI text grid.
+ * @public
+ */
+export const VehicleGrid = ({ vehicles }: VehicleGridProps) => {
   return (
     <Box
       sx={{
