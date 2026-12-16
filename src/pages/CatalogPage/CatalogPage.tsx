@@ -1,13 +1,35 @@
+import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
 import { useMemo, useState } from 'react'
 import vehiclesJson from '../../../data/vehicles.json'
 import { SearchBar } from '../../components/SearchBar/SearchBar'
+import { SideBar } from '../../components/SideBar/SideBar'
 import { VehicleGrid } from '../../components/VehicleGrid/VehicleGrid'
 import { VehicleOverview } from '../../types'
 import { handleQuery } from '../../utils'
 
 const vehicles = vehiclesJson as VehicleOverview[]
+
+type FilterField = 'make' | 'model' | 'year'
+type FilterValues = Record<FilterField, string>
+
+const emptyFilters: FilterValues = { make: '', model: '', year: '' }
+
+const filterFields: { field: FilterField; label: string }[] = [
+  { field: 'make', label: 'Make' },
+  { field: 'model', label: 'Model' },
+  { field: 'year', label: 'Year' },
+]
+
+const matchesFilters = (
+  vehicle: VehicleOverview,
+  filters: FilterValues,
+  excludedField?: FilterField,
+) =>
+  filterFields.every(({ field }) =>
+    field === excludedField || filters[field] === '' || String(vehicle[field]) === filters[field],
+  )
 
 /**
  * The primary page and entry point of the application's vehicle catalog.
@@ -18,10 +40,24 @@ const vehicles = vehiclesJson as VehicleOverview[]
  */
 export const CatalogPage = () => {
   const [searchQuery, setSearchQuery] = useState('')
+  const [filters, setFilters] = useState<FilterValues>(emptyFilters)
+
+  const filterOptions = useMemo(() => {
+    return filterFields.map(({ field }) => {
+      const options = new Set(
+        vehicles
+          .filter((vehicle) => matchesFilters(vehicle, filters, field))
+          .map((vehicle) => String(vehicle[field])),
+      )
+      return [...options].sort((a, b) =>
+        field === 'year' ? Number(b) - Number(a) : a.localeCompare(b),
+      )
+    })
+  }, [filters])
 
   const filteredVehicles = useMemo(
-    () => handleQuery(searchQuery, vehicles),
-    [searchQuery],
+    () => handleQuery(searchQuery, vehicles.filter((vehicle) => matchesFilters(vehicle, filters))),
+    [filters, searchQuery],
   )
 
   return (
@@ -29,8 +65,33 @@ export const CatalogPage = () => {
       <Typography component="h1" variant="h4" sx={{ mb: 3 }}>
         Vehicle Catalog
       </Typography>
-      <SearchBar value={searchQuery} onChange={setSearchQuery} />
-      <VehicleGrid vehicles={filteredVehicles} />
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '240px minmax(0, 1fr)' },
+          gap: 3,
+          alignItems: 'start',
+        }}
+      >
+        <SideBar
+          filters={filterFields.map(({ field, label }, index) => ({
+            id: field,
+            label,
+            value: filters[field],
+            options: filterOptions[index],
+            onChange: (value: string) => setFilters((current) => ({ ...current, [field]: value })),
+          }))}
+          onClear={() => setFilters(emptyFilters)}
+        />
+        <Box sx={{ minWidth: 0 }}>
+          <SearchBar value={searchQuery} onChange={setSearchQuery} />
+          {filteredVehicles.length === 0 ? (
+            <Typography role="status">No vehicles match your search and filters.</Typography>
+          ) : (
+            <VehicleGrid vehicles={filteredVehicles} />
+          )}
+        </Box>
+      </Box>
     </Container>
   )
 }

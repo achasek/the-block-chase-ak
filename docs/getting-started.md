@@ -34,3 +34,9 @@ Start the local development server:
 ```sh
 npm run dev
 ```
+
+On the vehicle catalog, use the make, model, and year filters in the sidebar to
+narrow the inventory. On smaller screens the filters appear above the search.
+Each filter's options reflect the other selected filters;
+choose "All" to clear a filter, or "Clear filters" to reset all three without
+clearing the search text. Search applies alongside the selected filters.
