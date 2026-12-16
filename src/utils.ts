@@ -1,5 +1,30 @@
 import { VehicleOverview } from './types'
 
+export class BidConflictError extends Error {
+  constructor(public currentBid: number | null) {
+    super('The current bid changed. Review the minimum bid and try again.')
+  }
+}
+
+export const saveCurrentBid = async (vehicleId: string, amount: number): Promise<void> => {
+  const response = await fetch('/api/bids', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ vehicleId, amount }),
+  })
+  if (response.status === 409) {
+    const body: unknown = await response.json()
+    if (typeof body === 'object' && body !== null && 'currentBid' in body &&
+        (body.currentBid === null || (typeof body.currentBid === 'number' && Number.isSafeInteger(body.currentBid) && body.currentBid > 0))) {
+      throw new BidConflictError(body.currentBid)
+    }
+    throw new Error('Invalid bid conflict response.')
+  }
+  if (!response.ok) {
+    throw new Error(`Could not save the bid (HTTP ${response.status}).`)
+  }
+}
+
 /**
  * Filters vehicles by matching every whitespace-separated search token against
  * the year, make, model, or trim fields.

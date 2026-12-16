@@ -19,6 +19,7 @@ A failure in any check blocks the commit. You can run them manually:
 npm run lint
 npm run lint:eslint
 npm exec -- tsc -b
+node --test scripts/bid-persistence.test.js
 ```
 
 ESLint uses a basic recommended configuration with React Hooks rules and a
@@ -53,5 +54,12 @@ Past start times do not show a countdown or imply an auction is live.
 
 Select a vehicle card to view its photos, specifications, condition, seller,
 and synthetic auction information. Use the photo controls to browse images.
-The Place Bid flow is a mock: confirmation appears on the page, but no bid,
-maximum bid, or notes are sent or saved, and auction data does not change.
+The Place Bid flow is a mock available on the local development server. A
+confirmed bid updates that vehicle's `current_bid` in `data/vehicles.json` and
+the displayed current bid; this modifies the working tree and persists across
+restarts. A bid must exceed the current bid by at least one dollar, or meet
+the starting bid if no current bid exists. The server checks the latest saved
+bid again when submitting. Bid count is not changed, and optional maximum bids and notes are not
+saved. No real auction bid is submitted. The local write endpoint is not
+available in production builds or Vite preview, where Place Bid is disabled.
+Run the development server only on a trusted local machine.

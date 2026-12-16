@@ -12,7 +12,7 @@ import { Vehicle } from '../../types'
 import { VehiclePhoto } from '../VehiclePhoto/VehiclePhoto'
 import { BidModal } from '../BidModal/BidModal'
 import { VehiclesDetailBox } from '../VehiclesDetailBox/VehiclesDetailBox'
-import { auctionDateFormatter, bidFormatter, odometerFormatter } from '../../utils'
+import { auctionDateFormatter, BidConflictError, bidFormatter, odometerFormatter, saveCurrentBid } from '../../utils'
 
 /**
  * A component that displays the details of a vehicle, including photos and key information.
@@ -26,6 +26,7 @@ export const VehicleDetailsCard = ({ vehicle }: { vehicle: Vehicle }) => {
   const [imageIndex, setImageIndex] = useState(0)
   const [bidModalOpen, setBidModalOpen] = useState(false)
   const [confirmedBid, setConfirmedBid] = useState<number | null>(null)
+  const [currentBid, setCurrentBid] = useState(vehicle.current_bid)
   const title = `${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.trim}`
   const auctionStart = new Date(`${vehicle.auction_start}Z`)
   const auctionDate = Number.isNaN(auctionStart.getTime())
@@ -109,7 +110,7 @@ export const VehicleDetailsCard = ({ vehicle }: { vehicle: Vehicle }) => {
         <Typography component="h2" variant="h6" sx={{ mb: 1.5 }}>Auction</Typography>
         <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 2, m: 0 }}>
           <VehiclesDetailBox label="Starting bid" value={bidFormatter.format(vehicle.starting_bid)} />
-          <VehiclesDetailBox label="Current bid" value={vehicle.current_bid === null ? 'No bids yet' : bidFormatter.format(vehicle.current_bid)} />
+          <VehiclesDetailBox label="Current bid" value={currentBid === null ? 'No bids yet' : bidFormatter.format(currentBid)} />
           <VehiclesDetailBox label="Bid count" value={String(vehicle.bid_count)} />
           {vehicle.buy_now_price !== null && <VehiclesDetailBox label="Buy now price" value={bidFormatter.format(vehicle.buy_now_price)} />}
         </Box>
@@ -159,30 +160,47 @@ export const VehicleDetailsCard = ({ vehicle }: { vehicle: Vehicle }) => {
         <Divider sx={{ my: 2 }} />
         <Box sx={{ display: 'grid', gap: 2 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2 }}>
-            <Typography>Starting bid</Typography>
+            <Typography>{currentBid === null ? 'Starting bid' : 'Current bid'}</Typography>
             <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-              {bidFormatter.format(vehicle.starting_bid)}
+              {bidFormatter.format(currentBid ?? vehicle.starting_bid)}
             </Typography>
           </Box>
           {confirmedBid !== null && (
             <Alert severity="success" role="status">
-              Mock bid of {bidFormatter.format(confirmedBid)} confirmed. No real bid was submitted or saved.
+              Mock bid of {bidFormatter.format(confirmedBid)} saved to the local dataset. No real bid was submitted.
             </Alert>
           )}
           <Button
             variant="contained"
             fullWidth
+            disabled={!import.meta.env.DEV}
             onClick={() => setBidModalOpen(true)}
             sx={{ bgcolor: '#2454d3', '&:hover': { bgcolor: '#183fa8' } }}
           >
             Place Bid
           </Button>
+          {!import.meta.env.DEV && (
+            <Typography variant="body2" color="text.secondary">
+              Saving mock bids is available only through the local development server.
+            </Typography>
+          )}
         </Box>
         {bidModalOpen && (
           <BidModal
             startingBid={vehicle.starting_bid}
+            currentBid={currentBid}
             onCancel={() => setBidModalOpen(false)}
-            onConfirm={(amount) => {
+            onConfirm={async (amount) => {
+              try {
+                await saveCurrentBid(vehicle.id, amount)
+              } catch (error) {
+                if (error instanceof BidConflictError) {
+                  setCurrentBid(error.currentBid)
+                  setConfirmedBid(null)
+                }
+                throw error
+              }
+              setCurrentBid(amount)
               setConfirmedBid(amount)
               setBidModalOpen(false)
             }}
