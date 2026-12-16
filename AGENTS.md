@@ -138,6 +138,7 @@ the change from pre-existing issues or missing tooling.
 Available package scripts:
 
 - `npm run lint` — lint `src/` with oxlint.
+- `npm run lint:eslint` — lint `src/` with ESLint and React Hooks rules.
 - `npm run build` — run the TypeScript project build and produce a Vite build.
 - `npm run dev` — start the local Vite development server.
 

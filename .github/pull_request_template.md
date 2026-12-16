@@ -11,6 +11,7 @@
 
 <!-- List commands/checks run and their outcomes. If not run, explain why. -->
 - [ ] `npm run lint`
+- [ ] `npm run lint:eslint`
 - [ ] `npm run build`
 - [ ] Relevant tests (if applicable): <!-- command and result -->
 - [ ] Manually verified the affected behavior (if applicable)

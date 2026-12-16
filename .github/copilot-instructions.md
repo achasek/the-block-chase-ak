@@ -84,7 +84,7 @@ that can be completed in one focused pass.
 Select validation based on the files and behavior changed:
 
 - For TypeScript, React, routes, or application behavior, run `npm run build`.
-- For source changes, run `npm run lint`.
+- For source changes, run `npm run lint` and `npm run lint:eslint`.
 - For documentation-only changes, inspect the rendered Markdown structure and
   links; do not run unrelated builds.
 - There is no test script currently defined. If tests exist or are added,
@@ -121,6 +121,7 @@ first, and do not include unrelated changes.
 
 - `npm run dev`: start the Vite development server.
 - `npm run lint`: lint `src/` with oxlint.
+- `npm run lint:eslint`: lint `src/` with ESLint and React Hooks rules.
 - `npm run build`: run the TypeScript build and create a Vite production build.
 - `src/App.tsx`: theme and application routes.
 - `src/pages/`: routed pages.

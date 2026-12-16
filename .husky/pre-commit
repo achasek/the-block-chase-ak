@@ -1,0 +1,1 @@
+sh scripts/lock_file_mismatch_guard.sh && npm run lint && npm run lint:eslint && npm exec -- tsc -b
