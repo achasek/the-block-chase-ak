@@ -1,6 +1,8 @@
 import Box from '@mui/material/Box'
+import { useEffect, useState } from 'react'
 import { VehicleCard } from '../../components/VehicleCard/VehicleCard'
 import { VehicleOverview } from '../../types'
+import { auctionCountdown } from '../../utils'
 
 interface VehicleGridProps {
   vehicles: VehicleOverview[]
@@ -16,6 +18,15 @@ interface VehicleGridProps {
  * @public
  */
 export const VehicleGrid = ({ vehicles }: VehicleGridProps) => {
+  const [now, setNow] = useState(() => Date.now())
+  const hasUpcomingAuction = vehicles.some((vehicle) => auctionCountdown(vehicle.auction_start, now) !== null)
+
+  useEffect(() => {
+    if (!hasUpcomingAuction) return
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [hasUpcomingAuction])
+
   return (
     <Box
       sx={{
@@ -29,7 +40,7 @@ export const VehicleGrid = ({ vehicles }: VehicleGridProps) => {
       }}
     >
       {vehicles.map((vehicle) => (
-        <VehicleCard key={vehicle.id} vehicle={vehicle} />
+        <VehicleCard key={vehicle.id} vehicle={vehicle} now={now} />
       ))}
     </Box>
   )

@@ -70,6 +70,23 @@ export const auctionDateFormatter = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'UTC',
 })
 
+export const auctionCountdown = (auctionStart: string, now: number): string | null => {
+  // The dataset has no timezone; interpret the displayed clock time locally.
+  const start = new Date(auctionStart).getTime()
+  const remaining = start - now
+  if (!Number.isFinite(remaining) || remaining <= 0) return null
+
+  const minutes = Math.ceil(remaining / 60_000)
+  const days = Math.floor(minutes / 1440)
+  const hours = Math.floor((minutes % 1440) / 60)
+  const remainingMinutes = minutes % 60
+  return [
+    days ? `${days}d` : '',
+    hours ? `${hours}h` : '',
+    remainingMinutes ? `${remainingMinutes}m` : '',
+  ].filter(Boolean).join(' ')
+}
+
 /**
  * Formats price amounts consistently.
  * @public

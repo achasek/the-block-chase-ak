@@ -47,6 +47,9 @@ vehicles matching the selected filters.
 Vehicle cards display auction start times as written in the synthetic dataset.
 Those timestamps do not specify a timezone and are not converted to the
 viewer's timezone.
+For future auctions, cards also show a countdown using the listed date and time
+as the viewer's local time; the dataset does not identify an auction timezone.
+Past start times do not show a countdown or imply an auction is live.
 
 Select a vehicle card to view its photos, specifications, condition, seller,
 and synthetic auction information. Use the photo controls to browse images.

@@ -4,14 +4,17 @@ import Card from '@mui/material/Card'
 import CardActionArea from '@mui/material/CardActionArea'
 import CardContent from '@mui/material/CardContent'
 import CardMedia from '@mui/material/CardMedia'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { VehicleOverview } from '../../types'
-import { odometerFormatter, auctionDateFormatter, bidFormatter } from '../../utils'
+import { odometerFormatter, auctionDateFormatter, auctionCountdown, bidFormatter } from '../../utils'
 
 interface VehicleCardProps {
   vehicle: VehicleOverview
+  now: number
 }
 
 /**
@@ -22,14 +25,16 @@ interface VehicleCardProps {
  * @returns A Material UI card.
  * @public
  */
-export const VehicleCard = ({ vehicle }: VehicleCardProps) => {
+export const VehicleCard = ({ vehicle, now }: VehicleCardProps) => {
   const navigate = useNavigate()
+  const [dateOverflow, setDateOverflow] = useState(false)
   const firstImage = vehicle.images?.[0]
   // The dataset's timestamps have no timezone; preserve their stated clock time.
   const auctionStart = new Date(`${vehicle.auction_start}Z`)
   const formattedAuctionStart = Number.isNaN(auctionStart.getTime())
     ? 'Auction start unavailable'
     : `Auction starts ${auctionDateFormatter.format(auctionStart)}`
+  const countdown = auctionCountdown(vehicle.auction_start, now)
 
   return (
     <Card sx={{ height: { xs: '100%', xl: 'auto' }, alignSelf: { xl: 'start' } }}>
@@ -65,28 +70,35 @@ export const VehicleCard = ({ vehicle }: VehicleCardProps) => {
               <Typography variant="body2">No image available</Typography>
             </Box>
           )}
-          <Box
-            sx={{
-              position: 'absolute',
-              bottom: 8,
-              left: 8,
-              right: 8,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0.5,
-              width: 'fit-content',
-              maxWidth: 'calc(100% - 16px)',
-              bgcolor: 'background.paper',
-              borderRadius: 1,
-              px: 1,
-              py: 0.5,
-            }}
-          >
-            <AccessTimeIcon fontSize="small" aria-hidden="true" />
-            <Typography component="span" variant="caption">
-              {formattedAuctionStart}
-            </Typography>
-          </Box>
+          <Tooltip title={dateOverflow ? formattedAuctionStart : ''} disableFocusListener disableTouchListener>
+            <Box
+              onMouseEnter={(event) => {
+                const text = event.currentTarget.querySelector('span')
+                setDateOverflow(Boolean(text && text.scrollWidth > text.clientWidth))
+              }}
+              sx={{
+                position: 'absolute',
+                bottom: 8,
+                left: 8,
+                right: 8,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                width: 'fit-content',
+                maxWidth: 'calc(100% - 16px)',
+                boxSizing: 'border-box',
+                bgcolor: 'background.paper',
+                borderRadius: 1,
+                px: 1,
+                py: 0.5,
+              }}
+            >
+              <AccessTimeIcon fontSize="small" aria-hidden="true" sx={{ flexShrink: 0 }} />
+              <Typography component="span" variant="caption" noWrap sx={{ minWidth: 0 }}>
+                {formattedAuctionStart}
+              </Typography>
+            </Box>
+          </Tooltip>
         </Box>
         <CardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
           <Typography variant="h6" component="h2">
@@ -95,6 +107,12 @@ export const VehicleCard = ({ vehicle }: VehicleCardProps) => {
           <Typography variant="body2" color="text.secondary">
             {vehicle.engine} | {odometerFormatter.format(vehicle.odometer_km)} km
           </Typography>
+          {countdown && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 1, color: 'text.secondary' }}>
+              <AccessTimeIcon fontSize="small" aria-hidden="true" />
+              <Typography variant="body2">Starts in {countdown}</Typography>
+            </Box>
+          )}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 1, color: 'text.secondary' }}>
             <LocationOnIcon fontSize="small" aria-hidden="true" />
             <Typography variant="body2">
