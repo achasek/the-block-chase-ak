@@ -5,11 +5,13 @@
 ## Changes
 
 <!-- List the important implementation or documentation changes. -->
+
 -
 
 ## Validation
 
 <!-- List commands/checks run and their outcomes. If not run, explain why. -->
+
 - [ ] `npm run lint`
 - [ ] `npm run lint:eslint`
 - [ ] `npm run build`

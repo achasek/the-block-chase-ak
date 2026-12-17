@@ -15,7 +15,8 @@ accompanied by a staged change to `package-lock.json`. The check compares
 staged changes only; unstaged lockfile edits do not satisfy it. It checks that
 both files changed, not whether their contents are consistent.
 
-Husky also runs Oxlint and ESLint on `src/` and the TypeScript project check.
+Husky also checks staged files with Prettier, runs Oxlint and ESLint on `src/`,
+and runs the TypeScript project check.
 A failure in any check blocks the commit. You can run them manually:
 
 ```sh
@@ -23,6 +24,25 @@ npm run lint
 npm run lint:eslint
 npm exec -- tsc -b
 ```
+
+Prettier follows the configuration in `.prettierrc.json`. The hook checks the
+contents staged in Git, including partially staged files, using the current
+working-tree Prettier configuration and ignore rules; it does not rewrite files.
+If it fails, format and review the affected files and update the staged changes
+carefully. Existing files have not been reformatted as part of setup, so a
+whole-file check can flag pre-existing formatting in a staged file.
+
+```sh
+npm run format:staged  # Check staged supported files without changing them
+npm run format:check   # Check all non-ignored supported files
+npm run format         # Rewrite all non-ignored supported files
+```
+
+Check or format an individual file with `npm exec -- prettier --check path/to/file`
+or `npm exec -- prettier --write path/to/file`. The repository-wide check may
+report existing formatting differences. Prettier ignores generated `dist/`,
+coverage, the lockfile, and the vehicle dataset; see `.prettierignore` for the
+full list. Review the working tree before running a write command.
 
 ESLint uses a basic recommended configuration with React Hooks rules and a
 Babel TypeScript parser. The TypeScript project check covers types, undefined
@@ -59,10 +79,11 @@ npm run test:types
 ```
 
 The local bid persistence and API tests use Node's test runner and are not
-included in `npm test`. Run them separately:
+included in `npm test`. The staged formatting checker also has a separate Node
+test suite. Run them with:
 
 ```sh
-node --test scripts/bid-persistence.test.js
+node --test scripts/bid-persistence.test.js scripts/check-staged-format.test.js
 ```
 
 ## Running locally

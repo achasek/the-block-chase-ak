@@ -6,7 +6,10 @@ export class BidConflictError extends Error {
   }
 }
 
-export const saveCurrentBid = async (vehicleId: string, amount: number): Promise<void> => {
+export const saveCurrentBid = async (
+  vehicleId: string,
+  amount: number,
+): Promise<void> => {
   const response = await fetch('/api/bids', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -14,8 +17,15 @@ export const saveCurrentBid = async (vehicleId: string, amount: number): Promise
   })
   if (response.status === 409) {
     const body: unknown = await response.json()
-    if (typeof body === 'object' && body !== null && 'currentBid' in body &&
-        (body.currentBid === null || (typeof body.currentBid === 'number' && Number.isSafeInteger(body.currentBid) && body.currentBid > 0))) {
+    if (
+      typeof body === 'object' &&
+      body !== null &&
+      'currentBid' in body &&
+      (body.currentBid === null ||
+        (typeof body.currentBid === 'number' &&
+          Number.isSafeInteger(body.currentBid) &&
+          body.currentBid > 0))
+    ) {
       throw new BidConflictError(body.currentBid)
     }
     throw new Error('Invalid bid conflict response.')
@@ -28,7 +38,7 @@ export const saveCurrentBid = async (vehicleId: string, amount: number): Promise
 /**
  * Filters vehicles by matching every whitespace-separated search token against
  * the year, make, model, or trim fields.
- * 
+ *
  * Search splits input into keywords and requires every keyword to match the vehicle’s year, make, model, or trim.
  * This way, compounding matching keywords still match despite metadata fields being separate.
  *
@@ -42,11 +52,7 @@ export const handleQuery = (
   vehicles: VehicleOverview[],
 ): VehicleOverview[] => {
   // Splits query into individual keyword based on spaces and matches each token
-  const searchTokens = query
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
+  const searchTokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
 
   if (searchTokens.length === 0) {
     return vehicles
@@ -95,7 +101,10 @@ export const auctionDateFormatter = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'UTC',
 })
 
-export const auctionCountdown = (auctionStart: string, now: number): string | null => {
+export const auctionCountdown = (
+  auctionStart: string,
+  now: number,
+): string | null => {
   // The dataset has no timezone; interpret the displayed clock time locally.
   const start = new Date(auctionStart).getTime()
   const remaining = start - now
@@ -109,7 +118,9 @@ export const auctionCountdown = (auctionStart: string, now: number): string | nu
     days ? `${days}d` : '',
     hours ? `${hours}h` : '',
     remainingMinutes ? `${remainingMinutes}m` : '',
-  ].filter(Boolean).join(' ')
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
 
 /**

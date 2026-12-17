@@ -84,17 +84,17 @@ bytes. Submitting a valid request changes the local dataset.
 
 Responses have a JSON `message` field and `Cache-Control: no-store`:
 
-| Status | Meaning |
-| --- | --- |
-| `200` | Bid saved locally. |
-| `400` | Malformed JSON or invalid vehicle ID/amount fields. |
-| `403` | Connection, host, or origin is not allowed. |
-| `404` | No vehicle has the supplied ID. |
-| `405` | The method is not `POST`. |
-| `409` | The amount does not meet the latest minimum; the response also includes `currentBid` (a number or `null`). |
-| `413` | Request body exceeds 4,096 bytes. |
-| `415` | Content type is not exactly `application/json`. |
-| `500` | The dataset could not be read, validated, or written; details are logged by the server. |
+| Status | Meaning                                                                                                    |
+| ------ | ---------------------------------------------------------------------------------------------------------- |
+| `200`  | Bid saved locally.                                                                                         |
+| `400`  | Malformed JSON or invalid vehicle ID/amount fields.                                                        |
+| `403`  | Connection, host, or origin is not allowed.                                                                |
+| `404`  | No vehicle has the supplied ID.                                                                            |
+| `405`  | The method is not `POST`.                                                                                  |
+| `409`  | The amount does not meet the latest minimum; the response also includes `currentBid` (a number or `null`). |
+| `413`  | Request body exceeds 4,096 bytes.                                                                          |
+| `415`  | Content type is not exactly `application/json`.                                                            |
+| `500`  | The dataset could not be read, validated, or written; details are logged by the server.                    |
 
 ## Tests and limitations
 

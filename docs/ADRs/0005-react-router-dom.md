@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-This project was initially shipped without routing. This project will need routing to render components to ship UI and a UX that can be navigated to the requirements. 
+This project was initially shipped without routing. This project will need routing to render components to ship UI and a UX that can be navigated to the requirements.
 
 ## Decision
 

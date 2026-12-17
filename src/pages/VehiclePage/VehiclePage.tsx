@@ -13,15 +13,24 @@ export default function VehiclePage() {
 
   return (
     <Container component="main" maxWidth="xl" sx={{ py: 4 }}>
-      <Button component={RouterLink} to="/vehicles" startIcon={<ArrowBackIcon />} sx={{ mb: 2 }}>
+      <Button
+        component={RouterLink}
+        to="/vehicles"
+        startIcon={<ArrowBackIcon />}
+        sx={{ mb: 2 }}
+      >
         Back to catalog
       </Button>
       {vehicle ? (
         <VehicleDetailsCard key={vehicle.id} vehicle={vehicle} />
       ) : (
         <Box>
-          <Typography component="h1" variant="h4">Vehicle not found</Typography>
-          <Typography sx={{ mt: 1 }}>This vehicle is not available in the catalog.</Typography>
+          <Typography component="h1" variant="h4">
+            Vehicle not found
+          </Typography>
+          <Typography sx={{ mt: 1 }}>
+            This vehicle is not available in the catalog.
+          </Typography>
         </Box>
       )}
     </Container>

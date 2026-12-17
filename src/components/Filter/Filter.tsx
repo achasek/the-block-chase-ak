@@ -10,7 +10,7 @@ interface FilterProps {
 
 /**
  * A reusable filter component for selecting options from a dropdown.
- * 
+ *
  * Filtered vehicles take precendent over the SearchBar input.
  *
  * @param label - The label for the filter.

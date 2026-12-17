@@ -19,7 +19,9 @@ interface VehicleGridProps {
  */
 export const VehicleGrid = ({ vehicles }: VehicleGridProps) => {
   const [now, setNow] = useState(() => Date.now())
-  const hasUpcomingAuction = vehicles.some((vehicle) => auctionCountdown(vehicle.auction_start, now) !== null)
+  const hasUpcomingAuction = vehicles.some(
+    (vehicle) => auctionCountdown(vehicle.auction_start, now) !== null,
+  )
 
   useEffect(() => {
     if (!hasUpcomingAuction) return

@@ -10,9 +10,20 @@ import Typography from '@mui/material/Typography'
  * @returns A Box component containing the detail label and value.
  * @public
  */
-export const VehiclesDetailBox = ({ label, value }: { label: string; value: string }) => (
+export const VehiclesDetailBox = ({
+  label,
+  value,
+}: {
+  label: string
+  value: string
+}) => (
   <Box>
-    <Typography component="dt" variant="body2" color="text.secondary" sx={{ fontWeight: 'bold' }}>
+    <Typography
+      component="dt"
+      variant="body2"
+      color="text.secondary"
+      sx={{ fontWeight: 'bold' }}
+    >
       {label}
     </Typography>
     <Typography component="dd" sx={{ m: 0, overflowWrap: 'anywhere' }}>

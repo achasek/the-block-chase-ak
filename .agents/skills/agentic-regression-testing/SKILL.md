@@ -33,14 +33,16 @@ Run the smallest focused tests first, then the broader checks below for code
 changes. Group related test selections when practical. Inspect the current
 scripts and hook first, since commands and their effects may change.
 
-| Check | Command | Purpose |
-| --- | --- | --- |
-| Focused Jest suites | `npm test -- --runInBand tests/<suite>.test.tsx` | Exercise affected UI behavior; select the relevant existing suites. |
-| Component regression suite | `npm test -- --runInBand` | Run all Jest suites, including related behavior. |
-| Test type check | `npm run test:types` | Type-check tests and application code; Jest transpilation alone does not. |
-| Local API and persistence | `node --test scripts/bid-persistence.test.js` | Run separately from Jest, especially for bid, API, data, and server changes. |
-| Hook lint and type checks | `npm run lint`, `npm run lint:eslint`, `npm exec -- tsc --noEmit --incremental false` | Run the hook's lint checks and a non-incremental, no-emit application type check without updating TypeScript build metadata. |
-| Staged lockfile guard | `sh scripts/lock_file_mismatch_guard.sh` | When staged changes or commit readiness matter, check the actual index; it checks staged presence, not lockfile consistency. |
+| Check                      | Command                                                                               | Purpose                                                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Focused Jest suites        | `npm test -- --runInBand tests/<suite>.test.tsx`                                      | Exercise affected UI behavior; select the relevant existing suites.                                                          |
+| Component regression suite | `npm test -- --runInBand`                                                             | Run all Jest suites, including related behavior.                                                                             |
+| Test type check            | `npm run test:types`                                                                  | Type-check tests and application code; Jest transpilation alone does not.                                                    |
+| Local API and persistence  | `node --test scripts/bid-persistence.test.js`                                         | Run separately from Jest, especially for bid, API, data, and server changes.                                                 |
+| Staged formatting          | `npm run format:staged`                                                               | Check staged supported files without modifying the index or working tree.                                                    |
+| Formatting checker tests   | `node --test scripts/check-staged-format.test.js`                                     | Run for changes to formatting, the hook, or related configuration.                                                           |
+| Hook lint and type checks  | `npm run lint`, `npm run lint:eslint`, `npm exec -- tsc --noEmit --incremental false` | Run the hook's lint checks and a non-incremental, no-emit application type check without updating TypeScript build metadata. |
+| Staged lockfile guard      | `sh scripts/lock_file_mismatch_guard.sh`                                              | When staged changes or commit readiness matter, check the actual index; it checks staged presence, not lockfile consistency. |
 
 Run the local API and persistence suite for changes affecting that flow,
 shared infrastructure, dependencies, or configuration; include it in a full
@@ -59,11 +61,13 @@ processes started for the task and clean up only task-owned temporary files.
 
 ### Pre-commit specifics
 
-The current `.husky/pre-commit` runs the staged lockfile guard, Oxlint, ESLint,
-and `npm exec -- tsc -b`; it does **not** run Jest or the persistence tests.
+The current `.husky/pre-commit` runs the staged lockfile guard, staged Prettier
+check, Oxlint, ESLint, and `npm exec -- tsc -b`; it does **not** run Jest or the
+persistence tests.
 Running `sh .husky/pre-commit` runs those commands against the current
-environment: the guard observes the actual staged index, while lint and
-TypeScript examine working-tree files. `tsc -b` can write build metadata.
+environment: the guard and formatting check observe the actual staged index,
+while lint, TypeScript, and Prettier configuration use working-tree files.
+`tsc -b` can write build metadata.
 Inspect the hook and potential output changes before invoking it. If running
 the hook would overwrite user-owned artifacts, run its safe equivalent checks
 individually and clearly report that the exact hook was not run.

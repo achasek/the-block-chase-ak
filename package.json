@@ -9,6 +9,9 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint src",
     "lint:eslint": "eslint src",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "format:staged": "node scripts/check-staged-format.js",
     "test": "jest",
     "test:types": "tsc -p tsconfig.test.json",
     "preview": "vite preview",
@@ -47,6 +50,7 @@
     "jest": "^30.2.0",
     "jest-environment-jsdom": "^30.2.0",
     "oxlint": "^1.97.0",
+    "prettier": "^3.6.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.3"
   }

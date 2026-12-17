@@ -82,13 +82,13 @@ After you submit, we'll schedule a **45-60 minute walkthrough** where you'll scr
 
 We're not checking boxes. Here's what we care about:
 
-| | What we're looking at |
-|---|---|
-| **Product thinking** | Did you make smart decisions about what to build and how it should work? Does the UX make sense? |
-| **Craft** | Does it look and feel intentional? The details matter - design, layout quality, polish. |
-| **Technical quality** | Is the code clean, well-structured, and easy to follow? |
-| **Judgment** | Did you scope the work well for the time budget and make sensible tradeoffs? |
-| **Workflow** | Can you walk us through how you built it and why? (assessed in the walkthrough) |
+|                       | What we're looking at                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------ |
+| **Product thinking**  | Did you make smart decisions about what to build and how it should work? Does the UX make sense? |
+| **Craft**             | Does it look and feel intentional? The details matter - design, layout quality, polish.          |
+| **Technical quality** | Is the code clean, well-structured, and easy to follow?                                          |
+| **Judgment**          | Did you scope the work well for the time budget and make sensible tradeoffs?                     |
+| **Workflow**          | Can you walk us through how you built it and why? (assessed in the walkthrough)                  |
 
 ## The Data
 
@@ -135,7 +135,10 @@ Here's what a single vehicle looks like:
   "starting_bid": 14500,
   "reserve_price": 25000,
   "buy_now_price": null,
-  "images": ["https://placehold.co/800x600?text=2023+Ford+Bronco+Photo+1", "..."],
+  "images": [
+    "https://placehold.co/800x600?text=2023+Ford+Bronco+Photo+1",
+    "..."
+  ],
   "selling_dealership": "King City Auto",
   "lot": "A-0043",
   "current_bid": 22800,

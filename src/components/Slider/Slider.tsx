@@ -30,7 +30,9 @@ export const Slider = ({ min, max, value, onChange }: SliderProps) => {
       </Typography>
       <Box sx={{ px: 1 }}>
         <MuiSlider
-          getAriaLabel={(index) => index === 0 ? 'Minimum starting bid' : 'Maximum starting bid'}
+          getAriaLabel={(index) =>
+            index === 0 ? 'Minimum starting bid' : 'Maximum starting bid'
+          }
           getAriaValueText={(amount) => priceFormatter.format(amount)}
           min={min}
           max={max}
@@ -47,8 +49,12 @@ export const Slider = ({ min, max, value, onChange }: SliderProps) => {
         />
       </Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
-        <Typography variant="body2">{priceFormatter.format(value[0])}</Typography>
-        <Typography variant="body2">{priceFormatter.format(value[1])}</Typography>
+        <Typography variant="body2">
+          {priceFormatter.format(value[0])}
+        </Typography>
+        <Typography variant="body2">
+          {priceFormatter.format(value[1])}
+        </Typography>
       </Box>
     </Box>
   )

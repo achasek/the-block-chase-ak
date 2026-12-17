@@ -14,4 +14,4 @@ This project will utilize the design principles of REST API conventions.
 
 ## Consequences
 
-Project will utilize REST API conventions. Routes and resources naming conventions will be affected accordingly. 
+Project will utilize REST API conventions. Routes and resources naming conventions will be affected accordingly.

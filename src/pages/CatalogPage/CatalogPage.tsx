@@ -13,7 +13,10 @@ import { handleQuery } from '../../utils'
 
 const vehicles = vehiclesJson as VehicleOverview[]
 const startingBids = vehicles.map((vehicle) => vehicle.starting_bid)
-const priceBounds: PriceRange = [Math.min(...startingBids), Math.max(...startingBids)]
+const priceBounds: PriceRange = [
+  Math.min(...startingBids),
+  Math.max(...startingBids),
+]
 const PAGE_SIZE = 12
 
 type FilterField = 'make' | 'model' | 'year'
@@ -35,8 +38,11 @@ const matchesFilters = (
 ) =>
   vehicle.starting_bid >= priceRange[0] &&
   vehicle.starting_bid <= priceRange[1] &&
-  filterFields.every(({ field }) =>
-    field === excludedField || filters[field] === '' || String(vehicle[field]) === filters[field],
+  filterFields.every(
+    ({ field }) =>
+      field === excludedField ||
+      filters[field] === '' ||
+      String(vehicle[field]) === filters[field],
   )
 
 /**
@@ -57,7 +63,9 @@ export const CatalogPage = () => {
     return filterFields.map(({ field }) => {
       const options = new Set(
         vehicles
-          .filter((vehicle) => matchesFilters(vehicle, filters, priceRange, field))
+          .filter((vehicle) =>
+            matchesFilters(vehicle, filters, priceRange, field),
+          )
           .map((vehicle) => String(vehicle[field])),
       )
       if (filters[field]) options.add(filters[field])
@@ -68,13 +76,22 @@ export const CatalogPage = () => {
   }, [filters, priceRange])
 
   const filteredVehicles = useMemo(
-    () => handleQuery(searchQuery, vehicles.filter((vehicle) => matchesFilters(vehicle, filters, priceRange))),
+    () =>
+      handleQuery(
+        searchQuery,
+        vehicles.filter((vehicle) =>
+          matchesFilters(vehicle, filters, priceRange),
+        ),
+      ),
     [filters, priceRange, searchQuery],
   )
   const pageCount = Math.ceil(filteredVehicles.length / PAGE_SIZE)
   const currentPage = Math.min(page, Math.max(pageCount, 1))
   const startIndex = (currentPage - 1) * PAGE_SIZE
-  const visibleVehicles = filteredVehicles.slice(startIndex, startIndex + PAGE_SIZE)
+  const visibleVehicles = filteredVehicles.slice(
+    startIndex,
+    startIndex + PAGE_SIZE,
+  )
 
   return (
     <Container component="main" maxWidth="lg" sx={{ py: 4 }}>
@@ -84,7 +101,10 @@ export const CatalogPage = () => {
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '240px minmax(0, 1fr)' },
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            md: '240px minmax(0, 1fr)',
+          },
           gap: 3,
           alignItems: 'start',
         }}
@@ -113,16 +133,28 @@ export const CatalogPage = () => {
           }}
         />
         <Box sx={{ minWidth: 0 }}>
-          <SearchBar value={searchQuery} onChange={(value) => {
-            setSearchQuery(value)
-            setPage(1)
-          }} />
+          <SearchBar
+            value={searchQuery}
+            onChange={(value) => {
+              setSearchQuery(value)
+              setPage(1)
+            }}
+          />
           {filteredVehicles.length === 0 ? (
-            <Typography role="status">No vehicles match your search and filters.</Typography>
+            <Typography role="status">
+              No vehicles match your search and filters.
+            </Typography>
           ) : (
             <>
-              <Typography role="status" variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Showing {startIndex + 1}–{Math.min(startIndex + PAGE_SIZE, filteredVehicles.length)} of {filteredVehicles.length} vehicles
+              <Typography
+                role="status"
+                variant="body2"
+                color="text.secondary"
+                sx={{ mb: 2 }}
+              >
+                Showing {startIndex + 1}–
+                {Math.min(startIndex + PAGE_SIZE, filteredVehicles.length)} of{' '}
+                {filteredVehicles.length} vehicles
               </Typography>
               <VehicleGrid vehicles={visibleVehicles} />
               {pageCount > 1 && (

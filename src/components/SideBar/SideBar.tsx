@@ -33,7 +33,13 @@ interface SideBarProps {
  * @returns The sidebar component with filters and a clear button.
  * @public
  */
-export const SideBar = ({ filters, priceRange, priceBounds, onPriceChange, onClear }: SideBarProps) => (
+export const SideBar = ({
+  filters,
+  priceRange,
+  priceBounds,
+  onPriceChange,
+  onClear,
+}: SideBarProps) => (
   <Box component="aside" aria-label="Vehicle filters">
     <Typography component="h2" variant="h6" sx={{ mb: 2 }}>
       Filters

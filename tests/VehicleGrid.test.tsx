@@ -10,11 +10,17 @@ test('renders each vehicle and updates countdowns over time', () => {
   jest.setSystemTime(new Date('2030-01-03T11:58:30'))
   render(
     <MemoryRouter>
-      <VehicleGrid vehicles={[vehicle, { ...vehicle, id: 'second', model: 'CX-30' }]} />
+      <VehicleGrid
+        vehicles={[vehicle, { ...vehicle, id: 'second', model: 'CX-30' }]}
+      />
     </MemoryRouter>,
   )
-  expect(screen.getByRole('heading', { name: '2025 Mazda CX-5' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: '2025 Mazda CX-30' })).toBeInTheDocument()
+  expect(
+    screen.getByRole('heading', { name: '2025 Mazda CX-5' }),
+  ).toBeInTheDocument()
+  expect(
+    screen.getByRole('heading', { name: '2025 Mazda CX-30' }),
+  ).toBeInTheDocument()
   expect(screen.getAllByText('Starts in 2m')).toHaveLength(2)
   act(() => jest.advanceTimersByTime(31000))
   expect(screen.getAllByText('Starts in 1m')).toHaveLength(2)

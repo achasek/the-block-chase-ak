@@ -173,7 +173,8 @@ and individual development:
   implications, and documentation. This gives reviewers a consistent basis
   for discussion, whether changes were written directly or with an agent.
 - Unit and persistence tests capture expected behavior and catch regressions.
-  Husky runs lint and TypeScript checks before commits and checks that
+  Husky checks staged files with Prettier, runs lint and TypeScript checks
+  before commits, and checks that
   `package.json` and the lockfile are staged together when the manifest
   changes; that lockfile check does not verify semantic consistency. Tests
   are run separately and are not part of the pre-commit hook.
