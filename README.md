@@ -236,5 +236,5 @@ In addition to the unit tests included, the copilot agent comes equipped with Pl
   bundle splitting and image loading. Add genuine market/history integrations
   only when their data and provenance are available.
 - Improve validation of input.
-- Add CI workflows for PRs and merges to main.
+- Extend CI coverage to pushes to main and additional end-to-end checks.
 - Add e2e tests with Playwright with robust examples, fixtures, and expanded example data.

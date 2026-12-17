@@ -1,0 +1,37 @@
+name: Regression checks
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Regression checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run component tests
+        run: npm test -- --runInBand
+      - name: Run Node regression tests
+        run: node --test scripts/bid-persistence.test.js scripts/check-staged-format.test.js
+      - name: Type-check tests and application
+        run: npm run test:types
+      - name: Run Oxlint
+        run: npm run lint
+      - name: Run ESLint
+        run: npm run lint:eslint
+      - name: Build application
+        run: npm run build

@@ -86,6 +86,11 @@ test suite. Run them with:
 node --test scripts/bid-persistence.test.js scripts/check-staged-format.test.js
 ```
 
+Pull requests targeting `main` run these test suites, the test type check,
+both linters, and the production build in GitHub Actions using Node.js 24.
+The workflow does not run the staged-file hook checks, which depend on a
+developer's local Git index.
+
 ## Running locally
 
 Start the local development server:
