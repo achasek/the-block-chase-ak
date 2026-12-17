@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box'
 import { Outlet } from 'react-router-dom'
+import openlaneLogo from '../../assets/openlane-logo.png'
 
 export const WaveLayout = () => (
   <Box sx={{ position: 'relative', minHeight: '100vh', bgcolor: '#fafafa' }}>
@@ -31,6 +32,38 @@ export const WaveLayout = () => (
       />
     </Box>
     <Box sx={{ position: 'relative' }}>
+      <Box
+        component="header"
+        sx={{
+          bgcolor: 'common.white',
+          borderBottom: 1,
+          borderColor: 'divider',
+          px: { xs: 2, sm: 3 },
+          py: 1,
+        }}
+      >
+        <Box
+          sx={{
+            position: 'relative',
+            width: 163,
+            height: 48,
+            overflow: 'hidden',
+          }}
+        >
+          <Box
+            component="img"
+            src={openlaneLogo}
+            alt="OPENLANE"
+            sx={{
+              position: 'absolute',
+              width: '100%',
+              height: 'auto',
+              top: '50%',
+              transform: 'translateY(-50%)',
+            }}
+          />
+        </Box>
+      </Box>
       <Outlet />
     </Box>
   </Box>
