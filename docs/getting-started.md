@@ -90,6 +90,10 @@ separately:
 npm run test:types
 ```
 
+The test directory has its own `tsconfig.json` so editors can discover the
+same Jest and testing-library types used by the test type check. If diagnostics
+remain after installing dependencies, restart the editor's TypeScript server.
+
 The local bid persistence and API tests use Node's test runner and are not
 included in `npm test`. The staged formatting checker also has a separate Node
 test suite. Run them with:
