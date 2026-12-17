@@ -109,7 +109,8 @@ the local middleware in [`scripts/bid-api.js`](scripts/bid-api.js).
 file, validates the minimum again, serializes writes within that server
 instance, and replaces the file through a temporary file. A stale bid receives
 a conflict response and the UI presents the updated minimum instead of
-reporting success.
+reporting success. See the [mock backend guide](docs/mock-backend-setup.md)
+for setup, endpoint details, and limitations.
 
 ## Notable Decisions
 

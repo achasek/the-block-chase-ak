@@ -104,3 +104,5 @@ bid again when submitting. Bid count is not changed, and optional maximum bids a
 saved. No real auction bid is submitted. The local write endpoint is not
 available in production builds or Vite preview, where Place Bid is disabled.
 Run the development server only on a trusted local machine.
+For backend setup, endpoint behavior, and limitations, see the
+[mock backend guide](mock-backend-setup.md).
