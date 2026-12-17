@@ -98,6 +98,8 @@ reusable components in [`src/components/`](src/components/) render filters,
 cards, the gallery, and the bid dialog. Shared vehicle types and formatting,
 search, countdown, and bid-request helpers live in
 [`src/types.ts`](src/types.ts) and [`src/utils.ts`](src/utils.ts).
+The catalog and vehicle detail routes share a decorative wave background via
+[`WaveLayout`](src/components/WaveLayout/WaveLayout.tsx).
 
 The catalog filters imported inventory in memory, applies tokenized,
 case-insensitive search afterward, and renders only the current page. This

@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 import { Filter } from '../Filter/Filter'
 import { Slider, PriceRange } from '../Slider/Slider'
@@ -40,7 +41,12 @@ export const SideBar = ({
   onPriceChange,
   onClear,
 }: SideBarProps) => (
-  <Box component="aside" aria-label="Vehicle filters">
+  <Paper
+    component="aside"
+    aria-label="Vehicle filters"
+    variant="outlined"
+    sx={{ p: 2, bgcolor: 'common.white' }}
+  >
     <Typography component="h2" variant="h6" sx={{ mb: 2 }}>
       Filters
     </Typography>
@@ -66,5 +72,5 @@ export const SideBar = ({
         Clear filters
       </Button>
     </Box>
-  </Box>
+  </Paper>
 )
