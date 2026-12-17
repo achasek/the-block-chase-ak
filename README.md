@@ -160,12 +160,17 @@ direction or responsibility for the result.
 The repository includes safeguards and shared context for both agent-assisted
 and individual development:
 
-- [`AGENTS.md`](AGENTS.md) sets repository-wide expectations for scope,
-  safety, implementation, and validation. The
-  [Copilot instructions](.github/copilot-instructions.md) add a concrete
-  agentic workflow for gathering context, preserving existing work, handling
-  ambiguity, and reporting results. These are guidance for agents, not
-  automated enforcement or a substitute for review.
+- [`AGENTS.md`](AGENTS.md) provides general repository context and standards
+  for compatible coding agents: scope, safety, implementation, accessibility,
+  and validation. The [Copilot instructions](.github/copilot-instructions.md)
+  supplement those standards with a concrete Copilot workflow for classifying
+  requests, gathering context, preserving existing work, handling ambiguity,
+  validating changes, and reporting results. Keeping both provides general
+  guidance for tools that recognize `AGENTS.md` and additional workflow detail
+  for Copilot experiences that support repository instructions. They overlap
+  on important safeguards, so maintain both when project practices change.
+  Whether either file is loaded depends on the tool and its configuration;
+  neither is automated enforcement or a substitute for tests and human review.
 - [Architecture decision records](docs/ADRs/) and the
   [getting-started guide](docs/getting-started.md) explain decisions, setup,
   assumptions, and limitations, helping contributors understand the project
