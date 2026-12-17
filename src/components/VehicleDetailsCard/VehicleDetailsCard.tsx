@@ -1,5 +1,6 @@
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
+import AccessTimeIcon from '@mui/icons-material/AccessTime'
 import Box from '@mui/material/Box'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
@@ -7,13 +8,14 @@ import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
 import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Vehicle } from '../../types'
 import { VehiclePhoto } from '../VehiclePhoto/VehiclePhoto'
 import { BidModal } from '../BidModal/BidModal'
 import { VehiclesDetailBox } from '../VehiclesDetailBox/VehiclesDetailBox'
 import {
   auctionDateFormatter,
+  auctionCountdown,
   BidConflictError,
   bidFormatter,
   odometerFormatter,
@@ -33,11 +35,21 @@ export const VehicleDetailsCard = ({ vehicle }: { vehicle: Vehicle }) => {
   const [bidModalOpen, setBidModalOpen] = useState(false)
   const [confirmedBid, setConfirmedBid] = useState<number | null>(null)
   const [currentBid, setCurrentBid] = useState(vehicle.current_bid)
+  const [now, setNow] = useState(() => Date.now())
+  const countdown = auctionCountdown(vehicle.auction_start, now, true)
+  const hasUpcomingAuction = countdown !== null
   const title = `${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.trim}`
   const auctionStart = new Date(`${vehicle.auction_start}Z`)
   const auctionDate = Number.isNaN(auctionStart.getTime())
     ? 'Auction start unavailable'
     : auctionDateFormatter.format(auctionStart)
+
+  // Used to update UI countdown every second until the auction starts.
+  useEffect(() => {
+    if (!hasUpcomingAuction) return
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [hasUpcomingAuction])
 
   const selectImage = (index: number) => {
     setImageIndex(index)
@@ -77,6 +89,28 @@ export const VehicleDetailsCard = ({ vehicle }: { vehicle: Vehicle }) => {
             <Typography sx={{ color: 'common.white', p: 2 }}>
               Photo unavailable
             </Typography>
+          )}
+          {countdown && (
+            <Box
+              sx={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                bgcolor: 'rgba(0, 0, 0, 0.75)',
+                color: 'common.white',
+                px: 2,
+                py: 1,
+              }}
+            >
+              <AccessTimeIcon fontSize="small" aria-hidden="true" />
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                Auction starts in {countdown}
+              </Typography>
+            </Box>
           )}
           {vehicle.images.length > 1 && (
             <Box

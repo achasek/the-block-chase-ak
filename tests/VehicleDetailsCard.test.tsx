@@ -1,8 +1,79 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { VehicleDetailsCard } from '../src/components/VehicleDetailsCard/VehicleDetailsCard'
 import * as utils from '../src/utils'
 import { vehicle } from './fixtures'
+
+afterEach(() => jest.useRealTimers())
+
+test('formats seconds across day, hour, minute, and subsecond boundaries', () => {
+  const start = new Date('2030-01-03T12:00:00').getTime()
+  expect(
+    utils.auctionCountdown(vehicle.auction_start, start - 90061000, true),
+  ).toBe('1d 1h 1m 1s')
+  expect(
+    utils.auctionCountdown(vehicle.auction_start, start - 3600000, true),
+  ).toBe('1h 0s')
+  expect(utils.auctionCountdown(vehicle.auction_start, start - 1, true)).toBe(
+    '1s',
+  )
+  expect(utils.auctionCountdown(vehicle.auction_start, start, true)).toBeNull()
+  expect(utils.auctionCountdown('invalid', start, true)).toBeNull()
+  expect(utils.auctionCountdown(vehicle.auction_start, start - 61000)).toBe(
+    '2m',
+  )
+})
+
+test('updates the photo countdown and removes it when the auction start passes', () => {
+  jest.useFakeTimers()
+  jest.setSystemTime(new Date('2030-01-03T11:58:30'))
+  const { unmount } = render(<VehicleDetailsCard vehicle={vehicle} />)
+
+  const photos = screen.getByRole('region', { name: 'Vehicle photos' })
+  expect(
+    within(photos).getByText('Auction starts in 1m 30s'),
+  ).toBeInTheDocument()
+  act(() => jest.advanceTimersByTime(1000))
+  expect(
+    within(photos).getByText('Auction starts in 1m 29s'),
+  ).toBeInTheDocument()
+  act(() => jest.advanceTimersByTime(29000))
+  expect(
+    within(photos).getByText('Auction starts in 1m 0s'),
+  ).toBeInTheDocument()
+  act(() => jest.advanceTimersByTime(59000))
+  expect(within(photos).getByText('Auction starts in 1s')).toBeInTheDocument()
+  act(() => jest.advanceTimersByTime(1000))
+  expect(
+    within(photos).queryByText(/Auction starts in/),
+  ).not.toBeInTheDocument()
+  unmount()
+  expect(jest.getTimerCount()).toBe(0)
+})
+
+test.each(['invalid', '2030-01-03T11:59:00'])(
+  'does not show a countdown for invalid or past auction time %s',
+  (auction_start) => {
+    jest.useFakeTimers()
+    jest.setSystemTime(new Date('2030-01-03T12:00:00'))
+    render(<VehicleDetailsCard vehicle={{ ...vehicle, auction_start }} />)
+    expect(screen.queryByText(/Auction starts in/)).not.toBeInTheDocument()
+    expect(jest.getTimerCount()).toBe(0)
+  },
+)
+
+test('shows the countdown without a photo and clears its timer on unmount', () => {
+  jest.useFakeTimers()
+  jest.setSystemTime(new Date('2030-01-03T11:58:30'))
+  const { unmount } = render(
+    <VehicleDetailsCard vehicle={{ ...vehicle, images: [] }} />,
+  )
+  expect(screen.getByText('Photo unavailable')).toBeInTheDocument()
+  expect(screen.getByText('Auction starts in 1m 30s')).toBeInTheDocument()
+  expect(jest.getTimerCount()).toBe(1)
+  unmount()
+  expect(jest.getTimerCount()).toBe(0)
+})
 
 test('displays details and navigates the photo gallery including wraparound', async () => {
   const user = userEvent.setup()

@@ -241,3 +241,5 @@ In addition to the unit tests included, the copilot agent comes equipped with Pl
 - Improve validation of input.
 - Extend CI coverage to pushes to main and additional end-to-end checks.
 - Add e2e tests with Playwright with robust examples, fixtures, and expanded example data.
+- Docker image building and containerization.
+- Reorganization of file structure and increased modularization for reusability.

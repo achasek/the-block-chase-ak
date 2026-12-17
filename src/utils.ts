@@ -104,11 +104,33 @@ export const auctionDateFormatter = new Intl.DateTimeFormat('en-CA', {
 export const auctionCountdown = (
   auctionStart: string,
   now: number,
+  includeSeconds = false,
 ): string | null => {
   // The dataset has no timezone; interpret the displayed clock time locally.
   const start = new Date(auctionStart).getTime()
   const remaining = start - now
   if (!Number.isFinite(remaining) || remaining <= 0) return null
+
+  /*
+   * Calculates the remaining time until the auction starts and formats it as a string.
+   * Includes days, hours, minutes, and optionally seconds.
+   * Returns null if the auction has already started or the input is invalid.
+   * Seconds is only used in the countdown banner displayed on the Vehicle Details Card.
+   */
+  if (includeSeconds) {
+    const seconds = Math.ceil(remaining / 1000)
+    const days = Math.floor(seconds / 86400)
+    const hours = Math.floor((seconds % 86400) / 3600)
+    const minutes = Math.floor((seconds % 3600) / 60)
+    return [
+      days ? `${days}d` : '',
+      hours ? `${hours}h` : '',
+      minutes ? `${minutes}m` : '',
+      `${seconds % 60}s`,
+    ]
+      .filter(Boolean)
+      .join(' ')
+  }
 
   const minutes = Math.ceil(remaining / 60_000)
   const days = Math.floor(minutes / 1440)

@@ -136,7 +136,11 @@ as the viewer's local time; the dataset does not identify an auction timezone.
 Past start times do not show a countdown or imply an auction is live.
 
 Select a vehicle card to view its photos, specifications, condition, seller,
-and synthetic auction information. Use the photo controls to browse images.
+and synthetic auction information. A banner over the main photo counts down
+to a future auction start using the viewer's local time, like the catalog
+cards, but also displays seconds. It disappears at the start and does not
+indicate that bidding is live.
+Use the photo controls to browse images.
 The Place Bid flow is a mock available on the local development server. A
 confirmed bid updates that vehicle's `current_bid` in `data/vehicles.json` and
 the displayed current bid; this modifies the working tree and persists across
