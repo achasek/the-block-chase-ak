@@ -95,3 +95,88 @@ test('filter and range changes reset the page and clear filters preserves the se
   )
   expect(screen.getByRole('status')).toHaveTextContent(/^Showing 1–/)
 })
+
+test('fuel type filters the full catalog, resets pagination, and clears while preserving search', async () => {
+  const user = userEvent.setup()
+  renderCatalog()
+  const hybridCount = vehicles.filter(
+    (vehicle) => vehicle.fuel_type === 'hybrid',
+  ).length
+  const fordHybridCount = vehicles.filter(
+    (vehicle) => vehicle.fuel_type === 'hybrid' && vehicle.make === 'Ford',
+  ).length
+
+  await user.click(screen.getByRole('button', { name: 'Go to page 2' }))
+  await user.click(screen.getByRole('combobox', { name: 'Fuel type' }))
+  await user.click(
+    within(screen.getByRole('listbox')).getByRole('option', { name: 'hybrid' }),
+  )
+  expect(screen.getByRole('status')).toHaveTextContent(
+    `Showing 1–12 of ${hybridCount} vehicles`,
+  )
+  expect(screen.getByRole('button', { name: 'page 1' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+
+  await user.click(screen.getByRole('combobox', { name: 'Make' }))
+  await user.click(
+    within(screen.getByRole('listbox')).getByRole('option', { name: 'Ford' }),
+  )
+  expect(screen.getByRole('status')).toHaveTextContent(
+    `of ${fordHybridCount} vehicles`,
+  )
+  const search = screen.getByRole('searchbox', { name: 'Search vehicles' })
+  await user.type(search, 'Ford')
+  expect(screen.getByRole('status')).toHaveTextContent(
+    `of ${fordHybridCount} vehicles`,
+  )
+  await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+  expect(search).toHaveValue('Ford')
+  await user.click(screen.getByRole('combobox', { name: 'Fuel type' }))
+  expect(
+    within(screen.getByRole('listbox')).getByRole('option', { name: 'All' }),
+  ).toHaveAttribute('aria-selected', 'true')
+  await user.keyboard('{Escape}')
+  expect(screen.getByRole('button', { name: 'Clear filters' })).toBeDisabled()
+  const fordCount = vehicles.filter((vehicle) =>
+    [vehicle.year, vehicle.make, vehicle.model, vehicle.trim]
+      .join(' ')
+      .toLowerCase()
+      .includes('ford'),
+  ).length
+  expect(screen.getByRole('status')).toHaveTextContent(
+    `of ${fordCount} vehicles`,
+  )
+})
+
+test('fuel type and make options reflect each other and All restores the catalog', async () => {
+  const user = userEvent.setup()
+  renderCatalog()
+  await user.click(screen.getByRole('combobox', { name: 'Fuel type' }))
+  await user.click(
+    within(screen.getByRole('listbox')).getByRole('option', {
+      name: 'electric',
+    }),
+  )
+  await user.click(screen.getByRole('combobox', { name: 'Make' }))
+  const makes = within(screen.getByRole('listbox'))
+  expect(makes.getByRole('option', { name: 'Tesla' })).toBeInTheDocument()
+  expect(makes.queryByRole('option', { name: 'Mazda' })).not.toBeInTheDocument()
+  await user.click(makes.getByRole('option', { name: 'Tesla' }))
+  await user.click(screen.getByRole('combobox', { name: 'Fuel type' }))
+  const fuels = within(screen.getByRole('listbox'))
+  expect(fuels.getByRole('option', { name: 'electric' })).toBeInTheDocument()
+  expect(
+    fuels.queryByRole('option', { name: 'gasoline' }),
+  ).not.toBeInTheDocument()
+  await user.click(fuels.getByRole('option', { name: 'All' }))
+  await user.click(screen.getByRole('combobox', { name: 'Make' }))
+  await user.click(
+    within(screen.getByRole('listbox')).getByRole('option', { name: 'All' }),
+  )
+  expect(screen.getByRole('status')).toHaveTextContent(
+    `Showing 1–12 of ${vehicles.length} vehicles`,
+  )
+  expect(screen.getByRole('button', { name: 'Clear filters' })).toBeDisabled()
+})

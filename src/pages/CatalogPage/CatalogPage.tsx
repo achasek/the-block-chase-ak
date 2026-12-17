@@ -8,7 +8,7 @@ import { SearchBar } from '../../components/SearchBar/SearchBar'
 import { SideBar } from '../../components/SideBar/SideBar'
 import { PriceRange } from '../../components/Slider/Slider'
 import { VehicleGrid } from '../../components/VehicleGrid/VehicleGrid'
-import { VehicleOverview } from '../../types'
+import { VehicleOverview, FilterField, FilterValues } from '../../types'
 import { handleQuery } from '../../utils'
 
 const vehicles = vehiclesJson as VehicleOverview[]
@@ -19,15 +19,18 @@ const priceBounds: PriceRange = [
 ]
 const PAGE_SIZE = 12
 
-type FilterField = 'make' | 'model' | 'year'
-type FilterValues = Record<FilterField, string>
-
-const emptyFilters: FilterValues = { make: '', model: '', year: '' }
+const emptyFilters: FilterValues = {
+  make: '',
+  model: '',
+  year: '',
+  fuel_type: '',
+}
 
 const filterFields: { field: FilterField; label: string }[] = [
   { field: 'make', label: 'Make' },
   { field: 'model', label: 'Model' },
   { field: 'year', label: 'Year' },
+  { field: 'fuel_type', label: 'Fuel type' },
 ]
 
 const matchesFilters = (

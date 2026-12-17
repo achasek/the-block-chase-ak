@@ -111,7 +111,7 @@ Start the local development server:
 npm run dev
 ```
 
-On the vehicle catalog, use the make, model, year, and starting-bid range
+On the vehicle catalog, use the make, model, year, fuel type, and starting-bid range
 filters in the sidebar to narrow the inventory. On smaller screens the filters
 appear above the search. The price range includes both selected endpoints and
 uses fixed bounds from the full catalog. Dropdown options reflect the other

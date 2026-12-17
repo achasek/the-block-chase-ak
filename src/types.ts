@@ -5,6 +5,7 @@ export interface VehicleOverview {
   year: number
   make: string
   model: string
+  fuel_type: string
   trim: string
   images: string[]
   starting_bid: number
@@ -16,3 +17,6 @@ export interface VehicleOverview {
 }
 
 export type Vehicle = (typeof vehicles)[number]
+
+export type FilterField = 'make' | 'model' | 'year' | 'fuel_type'
+export type FilterValues = Record<FilterField, string>

@@ -72,7 +72,7 @@ around the buyer's browse-to-bid journey rather than a production marketplace. T
 
 ## What I Built
 
-- A responsive catalog with make, model, and year filters, an inclusive
+- A responsive catalog with make, model, year, and fuel type filters, an inclusive
   starting-bid range slider, keyword search, and a clear-filters action.
   Search applies to the already-filtered inventory; clearing filters preserves
   the search text. Dropdown options reflect the other filters and price range.

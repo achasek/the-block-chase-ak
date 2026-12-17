@@ -36,13 +36,14 @@ not add an empty string to the options array.
 `CatalogPage.tsx`, extend the field union, defaults, and field list:
 
 ```ts
-type FilterField = 'make' | 'model' | 'year' | 'province'
+type FilterField = 'make' | 'model' | 'year' | 'fuel_type' | 'province'
 type FilterValues = Record<FilterField, string>
 
 const emptyFilters: FilterValues = {
   make: '',
   model: '',
   year: '',
+  fuel_type: '',
   province: '',
 }
 
@@ -50,6 +51,7 @@ const filterFields: { field: FilterField; label: string }[] = [
   { field: 'make', label: 'Make' },
   { field: 'model', label: 'Model' },
   { field: 'year', label: 'Year' },
+  { field: 'fuel_type', label: 'Fuel type' },
   { field: 'province', label: 'Province' },
 ]
 ```
@@ -69,15 +71,15 @@ box.
 
 ## Example: use a dataset field not in `VehicleOverview`
 
-To add a **Fuel type** dropdown, first add the existing `fuel_type` property
+To add a **Drivetrain** dropdown, first add the existing `drivetrain` property
 to `VehicleOverview` in [`src/types.ts`](../src/types.ts):
 
 ```ts
-fuel_type: string
+drivetrain: string
 ```
 
-Then add `'fuel_type'` to `FilterField`, `fuel_type: ''` to `emptyFilters`,
-and `{ field: 'fuel_type', label: 'Fuel type' }` to `filterFields`, following
+Then add `'drivetrain'` to `FilterField`, `drivetrain: ''` to `emptyFilters`,
+and `{ field: 'drivetrain', label: 'Drivetrain' }` to `filterFields`, following
 the province example. Verify the dataset and type of any field before adding
 it. The current generic matching and option generation stringify values, so
 nullable, array, object, or specially formatted values need explicit handling
