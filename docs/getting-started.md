@@ -1,5 +1,17 @@
 # Getting Started and Local Development
 
+## Contributor documentation
+
+Start with the [contribution guidelines](contribution.md) for the development,
+validation, and pull request workflow. If you use an AI agent, see
+[Working With Agents in This Repository](leveraging-agentic-workflow.md) for
+project-specific guidance and skill examples. For specific changes, consult
+the [filter guide](extending-custom-filter.md), the
+[mock backend guide](mock-backend-setup.md), and the
+[architecture decision records](ADRs/).
+
+## Installation
+
 Install the locked dependencies:
 
 ```sh

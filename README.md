@@ -187,6 +187,7 @@ appropriate scope.
 ### Related documentation
 
 - [Getting Started and Local Development](docs/getting-started.md)
+- [Working With Agents in This Repository](docs/leveraging-agentic-workflow.md)
 - [ADR 0001: npm initialization](docs/ADRs/0001-npm-init.md)
 - [ADR 0002: React frontend and Vite](docs/ADRs/0002-react-frontend.md)
 - [ADR 0003: Material UI](docs/ADRs/0003-material-ui.md)
