@@ -14,6 +14,8 @@
     "format:staged": "node scripts/check-staged-format.js",
     "test": "jest",
     "test:types": "tsc -p tsconfig.test.json",
+    "test:e2e": "playwright test",
+    "test:e2e:types": "tsc -p e2e/tsconfig.json",
     "preview": "vite preview",
     "local": "vite",
     "prepare": "husky"
@@ -34,6 +36,7 @@
     "@babel/preset-react": "^7.28.0",
     "@babel/preset-typescript": "^7.29.17",
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.9.0",
     "@testing-library/react": "^16.3.0",

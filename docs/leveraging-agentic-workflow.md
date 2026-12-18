@@ -19,6 +19,8 @@ repository and the context relevant to the task:
 | [Copilot instructions](../.github/copilot-instructions.md)                                | More detailed guidance on scope, investigation, implementation, and reporting.            |
 | [Architecture decision records](ADRs/)                                                    | Recorded decisions and consequences; verify older decisions against current code.         |
 | [Filter extension guide](extending-custom-filter.md)                                      | How catalog filters interact with search, options, pagination, and reset.                 |
+| [Vehicle details extension guide](extending-vehicle-details.md)                           | How to add fields, sections, and overlays to the vehicle details card.                    |
+| [End-to-end testing guide](e2e-testing.md)                                                | How the Playwright suites run, protect `data/vehicles.json`, and how to extend them.      |
 | [Mock backend guide](mock-backend-setup.md)                                               | Local bid endpoint, file writes, setup, and prototype limitations.                        |
 | [Pull request template](../.github/pull_request_template.md)                              | Prompts for describing changes, validation, user impact, and risks.                       |
 | [Context enrichment skill](../.agents/skills/context-enrichment/SKILL.md)                 | Inventory Markdown and gather project documentation before making decisions.              |

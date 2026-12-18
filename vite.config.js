@@ -4,5 +4,6 @@ import { bidApi } from './scripts/bid-api.js'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), bidApi()],
+  // BID_DATA_FILE lets the e2e server save bids to a temporary copy.
+  plugins: [react(), bidApi({ dataFile: process.env.BID_DATA_FILE })],
 })

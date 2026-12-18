@@ -1,13 +1,13 @@
 import { resolve } from 'node:path'
 import { createBidPersistence } from './bid-persistence.js'
 
-export function bidApi() {
+export function bidApi({ dataFile } = {}) {
   return {
     name: 'local-bid-api',
     apply: 'serve',
     configureServer(server) {
       const updateCurrentBid = createBidPersistence(
-        resolve(server.config.root, 'data/vehicles.json'),
+        dataFile ?? resolve(server.config.root, 'data/vehicles.json'),
       )
 
       server.middlewares.use('/api/bids', async (request, response) => {

@@ -34,7 +34,8 @@ You remain responsible for reviewing and validating the resulting work.
 - Add or update tests for changed behavior and meaningful edge cases. Update
   the README, guides, or comments when behavior, setup, or decisions change.
   The [filter guide](extending-custom-filter.md) is a starting point for
-  catalog filter changes.
+  catalog filter changes, and the
+  [vehicle details guide](extending-vehicle-details.md) for the details card.
 - Protect secrets and private information. Avoid including credentials or
   sensitive data in code, commits, logs, screenshots, or pull requests.
 

@@ -7,6 +7,8 @@ validation, and pull request workflow. If you use an AI agent, see
 [Working With Agents in This Repository](leveraging-agentic-workflow.md) for
 project-specific guidance and skill examples. For specific changes, consult
 the [filter guide](extending-custom-filter.md), the
+[vehicle details guide](extending-vehicle-details.md), the
+[end-to-end testing guide](e2e-testing.md), the
 [mock backend guide](mock-backend-setup.md), and the
 [architecture decision records](ADRs/).
 
@@ -101,6 +103,10 @@ test suite. Run them with:
 ```sh
 node --test scripts/bid-persistence.test.js scripts/check-staged-format.test.js
 ```
+
+Browser-based end-to-end tests use Playwright and are also separate from
+`npm test`. They save bids to a temporary dataset copy, not
+`data/vehicles.json`. See the [end-to-end testing guide](e2e-testing.md).
 
 Pull requests targeting `main` run these test suites, the test type check,
 both linters, and the production build in GitHub Actions using Node.js 24.

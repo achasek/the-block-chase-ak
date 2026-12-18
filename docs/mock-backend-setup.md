@@ -66,6 +66,159 @@ does not protect against multiple server processes or external file edits.
 There is no bid history, automatic bidding, auction lifecycle enforcement,
 account system, or transactional database.
 
+## Full-stack walkthrough: from the bid form to the JSON file
+
+This traces one bid through every layer, in order.
+
+```text
+BidModal form ──► VehicleDetailsCard.onConfirm ──► saveCurrentBid (fetch)
+                                                        │ POST /api/bids
+                                                        ▼
+      Vite dev server ──► bidApi middleware ──► createBidPersistence queue
+                                                        │ read, check, write
+                                                        ▼
+UI state update ◄── 200 / 409 / error response ◄── data/vehicles.json
+```
+
+### 1. The form in `BidModal`
+
+[`BidModal`](../src/components/BidModal/BidModal.tsx) is rendered by
+[`VehicleDetailsCard`](../src/components/VehicleDetailsCard/VehicleDetailsCard.tsx)
+when **Place Bid** is clicked. The button is disabled unless
+`import.meta.env.DEV` is true, so production builds never open the modal.
+
+- The modal receives `startingBid`, `currentBid`, and two callbacks:
+  `onCancel` and `onConfirm(amount)`.
+- The minimum bid is the starting bid when `currentBid` is `null`, otherwise
+  `currentBid + 1`. The **Bid amount** field is pre-filled with that minimum.
+- The amount, optional **Max bid amount**, and **Notes** are held in local
+  React state as strings.
+- On submit, the form (`noValidate`, so the browser does not intervene)
+  calls `preventDefault` and marks the form as submitted. The amount is valid
+  only if it matches `^[1-9]\d*$`, is a safe integer, and is at least the
+  minimum. A maximum, if entered, must also be a whole number at least as
+  large as the amount. Invalid fields show an error and nothing is sent.
+- When valid, the modal sets `saving`, which disables **Cancel** and
+  **Confirm Bid** and blocks closing and duplicate submissions, clears any
+  earlier error, and calls `onConfirm(Number(amount))`. Only the amount
+  leaves the modal; the maximum and notes stay in the browser.
+
+### 2. The parent callback in `VehicleDetailsCard`
+
+The `onConfirm` handler calls `saveCurrentBid(vehicle.id, amount)` and
+awaits it:
+
+- On success it stores the amount as the card's `currentBid` and
+  `confirmedBid`, then closes the modal. `confirmedBid` drives the success
+  alert ("Mock bid of … saved to the local dataset").
+- On a `BidConflictError` it sets `currentBid` to the server's latest value,
+  clears `confirmedBid`, and re-throws.
+- Any other error is re-thrown unchanged.
+
+### 3. The request from `saveCurrentBid`
+
+[`saveCurrentBid`](../src/utils.ts) sends a same-origin `fetch` to the
+relative URL `/api/bids` with `method: 'POST'`, an exact
+`Content-Type: application/json` header, and the body
+`{"vehicleId": "...", "amount": 22000}`. Using a relative URL means the
+request goes to whichever Vite dev server served the page, so no CORS
+configuration is needed. It then interprets the response:
+
+- `409` with a valid `currentBid` (`null` or a positive safe integer) throws
+  `BidConflictError`; a malformed `409` body throws a generic error.
+- Any other non-2xx status throws `Could not save the bid (HTTP <status>).`
+- A 2xx response resolves with nothing.
+
+### 4. The Vite plugin and middleware
+
+[`vite.config.js`](../vite.config.js) lists `bidApi()` next to the React
+plugin. The plugin in [`scripts/bid-api.js`](../scripts/bid-api.js) has two
+properties that define its scope:
+
+- `apply: 'serve'` runs it only for the dev server, not `vite build`.
+- `configureServer(server)` runs once at dev-server startup. It creates the
+  persistence function for `<project root>/data/vehicles.json`, then mounts a
+  Connect middleware on `server.middlewares` for the `/api/bids` prefix.
+  Requests to any other path pass through to Vite as usual.
+
+Because the middleware runs inside the Vite dev server process, the page and
+the API share one port and there is no separate backend.
+
+### 5. Request checks in the middleware
+
+For each request, the handler runs these checks in order and returns a JSON
+`{ message }` response with `Cache-Control: no-store` on the first failure:
+
+1. Host and origin: the socket address must be loopback, the `Host` name must
+   be `localhost`, `127.0.0.1`, or `[::1]`, and any `Origin` must match the
+   server's own scheme and host. Otherwise `403`.
+2. Method must be `POST` (`405`).
+3. `Content-Type` must be exactly `application/json` (`415`).
+4. The body is streamed and rejected once it exceeds 4,096 bytes (`413`).
+5. The body must parse as JSON (`400`) and be a non-array object (`400`).
+6. `vehicleId` must be a non-empty string and `amount` a positive safe
+   integer (`400`).
+
+Only then is `updateCurrentBid(vehicleId, amount)` called. An unexpected
+exception is logged on the server and returned as `500`.
+
+### 6. Persistence in `createBidPersistence`
+
+[`scripts/bid-persistence.js`](../scripts/bid-persistence.js) holds a promise
+chain (`pending`). Each call is appended to it, so bids are processed one at a
+time in arrival order, and a failed operation does not stop the chain. Inside
+a turn it:
+
+1. Reads and parses the latest `data/vehicles.json` (it must be an array).
+   Reading on every bid means the check uses the current on-disk value, not a
+   cached copy.
+2. Finds the vehicle by ID; if absent, returns `not-found`.
+3. Validates the stored `starting_bid` and `current_bid`; corrupt data throws.
+4. Compares the amount: with no current bid, it must be at least
+   `starting_bid`; otherwise it must be strictly greater than `current_bid`.
+   If not, it returns `too-low` with the latest `current_bid`.
+5. Otherwise sets only `current_bid`, writes the full array
+   (two-space-indented JSON plus a trailing newline) to a unique
+   `.vehicles-<uuid>.tmp` file in the same directory using the exclusive `wx`
+   flag, and `rename`s it over `vehicles.json`. Same-directory renames are
+   atomic, so readers never see a partly written file. The temporary file is
+   removed in a `finally` block if it still exists.
+6. Returns `saved`.
+
+### 7. The response and the UI update
+
+The middleware maps the result to a status:
+
+| Persistence result | Response                                   |
+| ------------------ | ------------------------------------------ |
+| `saved`            | `200`, `Bid saved locally.`                |
+| `not-found`        | `404`, `Vehicle not found.`                |
+| `too-low`          | `409`, `currentBid` set to the latest bid  |
+| thrown error       | `500`, `Unable to save bid to the dataset` |
+
+Back in the browser, the result travels up the same path:
+
+- **Saved:** `currentBid` and `confirmedBid` update, the modal closes, and the
+  card shows the new amount and the success alert.
+- **Conflict (another bid won first):** `BidConflictError` is thrown. The card
+  adopts the server's `currentBid`, and `BidModal` catches the error and
+  shows its message in an alert. Because `currentBid` changed, the modal's
+  minimum is recomputed, so the helper text shows the new minimum. The modal
+  stays open and the user can adjust the amount. The amount field keeps its
+  old value, so the user must edit it.
+- **Any other failure:** the modal shows "Unable to save the bid. Please
+  check that the local development server is running and try again." and
+  stays open. Nothing is reported as saved.
+
+### What the browser does not see
+
+The page loads inventory by importing `data/vehicles.json` at build or
+dev-server time; it does not fetch it from `/api/bids`. The updated
+`current_bid` is therefore reflected in the card's React state immediately,
+and other views read the updated value once the dev server serves the
+modified JSON again (a page reload is the reliable way to confirm). The file
+change also appears in `git status`.
+
 ## Endpoint
 
 `POST /api/bids` expects an exact `Content-Type: application/json` header and a
@@ -97,6 +250,11 @@ Responses have a JSON `message` field and `Cache-Control: no-store`:
 | `500`  | The dataset could not be read, validated, or written; details are logged by the server.                    |
 
 ## Tests and limitations
+
+The browser-level flow is also covered by the Playwright suite in
+[`docs/e2e-testing.md`](e2e-testing.md). It sets `BID_DATA_FILE`, read by
+`vite.config.js` and passed to `bidApi({ dataFile })`, so bids go to a
+temporary copy of the dataset. Leave it unset for normal development.
 
 Run the backend tests from the repository root:
 

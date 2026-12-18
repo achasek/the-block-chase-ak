@@ -211,6 +211,7 @@ From the repository root:
 npm test                              # Jest component suites
 npm run test:types                    # Type-check application and test sources
 node --test scripts/bid-persistence.test.js  # Local persistence and API tests
+npm run test:e2e                      # Playwright end-to-end tests (see docs/e2e-testing.md)
 npm run lint                          # Oxlint
 npm run lint:eslint                   # ESLint
 npm exec -- tsc --noEmit --incremental false
@@ -248,3 +249,5 @@ In addition to the unit tests included, the copilot agent comes equipped with Pl
 - Add e2e tests with Playwright with robust examples, fixtures, and expanded example data.
 - Docker image building and containerization.
 - Reorganization of file structure and increased modularization for reusability.
+- Increased utilization of Typescript. Given the time constraints, I only really was able to use Typescript in defining the envelope of the vehicle metadata. I would enrich this.
+- I would filter vehicles by auction start-dates that have since passed.

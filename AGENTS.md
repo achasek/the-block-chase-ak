@@ -142,6 +142,8 @@ Available package scripts:
 - `npm run build` — run the TypeScript project build and produce a Vite build.
 - `npm run dev` — start the local Vite development server.
 - `npm test` - run the entirety of the available Jest unit tests.
+- `npm run test:e2e` - run the Playwright end-to-end tests against a temporary
+  copy of the dataset; see `docs/e2e-testing.md`.
 
 For behavior changes, validate the affected interaction using
 the available checks and, where practical, the running application.
